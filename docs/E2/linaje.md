@@ -46,24 +46,24 @@ Además, `datos/linaje/tabla_linaje.parquet` almacena la columna `ids_origen_jso
 
 | Archivo Crudo | Fuente | Fecha de Ingesta (UTC) | Tamaño | SHA-256 (prefijo) |
 | :--- | :--- | :---: | :---: | :---: |
-| `banxico_series_raw.json` | Banxico (API SIE) | `2026-11-08T21:27:16.115008+00:00` | 1,046,110 B | `936960c92aac8da9...` |
-| `banxico_series_raw_20261108_213139.json` | Banxico (API SIE) | `2026-11-08T21:31:53.768443+00:00` | 1,045,994 B | `d43fbdc994f3dc42...` |
-| `banxico_series_raw_20261108_215617.json` | Banxico (API SIE) | `2026-11-08T21:56:30.845552+00:00` | 969,701 B | `24ac1569bdcf0ace...` |
-| `banxico_series_raw_20261108_220128.json` | Banxico (API SIE) | `2026-11-08T22:01:47.192553+00:00` | 969,701 B | `c7f9b2d49a02d4a2...` |
-| `banxico_series_raw_20261108_235900.json` | Banxico (API SIE) | `2026-11-08T23:59:15.253287+00:00` | 969,701 B | `c8864b2a99445180...` |
-| `banxico_series_raw_20261109_013425.json` | Banxico (API SIE) | `2026-11-09T01:34:40.897444+00:00` | 969,701 B | `2eb69d7f03b0c6b7...` |
-| `banxico_series_raw_20261109_214741.json` | Banxico (API SIE) | `2026-11-09T21:47:59.720710+00:00` | 969,914 B | `29b962e278601c3b...` |
-| `banxico_series_raw_20261116_212859.json` | Banxico (API SIE) | `2026-11-16T21:29:15.444258+00:00` | 970,322 B | `320a87b1772b8025...` |
-| `banxico_series_raw_20261123_230931.json` | Banxico (API SIE) | `2026-11-23T23:09:47.138909+00:00` | 970,832 B | `950a7577ca01006a...` |
-| `inegi_inpc_raw.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T21:27:14.622753+00:00` | 356,291 B | `b896ed5de3d83a9f...` |
-| `inegi_inpc_raw_20261108_213139.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T21:31:39.006621+00:00` | 335,530 B | `9cea78e2eb3dbdc4...` |
-| `inegi_inpc_raw_20261108_215617.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T21:56:17.606992+00:00` | 523,032 B | `9e8e50ba2690b5a9...` |
-| `inegi_inpc_raw_20261108_220128.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T22:01:28.895971+00:00` | 681,982 B | `c83a0f8de99bdf74...` |
-| `inegi_inpc_raw_20261108_235900.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T23:59:00.301922+00:00` | 681,982 B | `df3b4c0fbeb4e505...` |
-| `inegi_inpc_raw_20261109_013425.json` | INEGI (API BIE-BISE INPC) | `2026-11-09T01:34:25.313920+00:00` | 681,982 B | `53165143e5efaf3f...` |
-| `inegi_inpc_raw_20261109_214741.json` | INEGI (API BIE-BISE INPC) | `2026-11-09T21:47:41.027342+00:00` | 683,166 B | `4fbccd355b05f482...` |
-| `inegi_inpc_raw_20261116_212859.json` | INEGI (API BIE-BISE INPC) | `2026-11-16T21:28:59.755795+00:00` | 683,166 B | `c23b9224c3b1557a...` |
-| `inegi_inpc_raw_20261123_230931.json` | INEGI (API BIE-BISE INPC) | `2026-11-23T23:09:31.192226+00:00` | 683,166 B | `223aba2e984ecbbb...` |
+| `banxico_series_raw.json` | Banxico (API SIE) | `2026-11-29T19:33:54.008208+00:00` | 1,005,354 B | `73db3016c297fb7a...` |
+| `banxico_series_raw_20261108_213139.json` | Banxico (API SIE) | `2026-11-08T21:31:53.768443+00:00` | 1,005,239 B | `05c198020a10cfcb...` |
+| `banxico_series_raw_20261108_215617.json` | Banxico (API SIE) | `2026-11-08T21:56:30.845552+00:00` | 931,725 B | `10305c08bfb4cc70...` |
+| `banxico_series_raw_20261108_220128.json` | Banxico (API SIE) | `2026-11-08T22:01:47.192553+00:00` | 931,725 B | `425799e24f287173...` |
+| `banxico_series_raw_20261108_235900.json` | Banxico (API SIE) | `2026-11-08T23:59:15.253287+00:00` | 931,725 B | `9c7b2a7be5f9c821...` |
+| `banxico_series_raw_20261109_013425.json` | Banxico (API SIE) | `2026-11-09T01:34:40.897444+00:00` | 931,725 B | `de6a4de160a62e18...` |
+| `banxico_series_raw_20261109_214741.json` | Banxico (API SIE) | `2026-11-09T21:47:59.720710+00:00` | 931,930 B | `f5489c320fb5cbf3...` |
+| `banxico_series_raw_20261116_212859.json` | Banxico (API SIE) | `2026-11-16T21:29:15.444258+00:00` | 932,322 B | `1b01a157be4494fc...` |
+| `banxico_series_raw_20261123_230931.json` | Banxico (API SIE) | `2026-11-23T23:09:47.138909+00:00` | 932,812 B | `5dd265ae3cbb0e8f...` |
+| `inegi_inpc_raw.json` | INEGI (API BIE-BISE INPC) | `2026-11-29T19:33:54.016157+00:00` | 346,005 B | `6765a3322fcf6dfa...` |
+| `inegi_inpc_raw_20261108_213139.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T21:31:39.006621+00:00` | 325,253 B | `7674c8a906cfaca0...` |
+| `inegi_inpc_raw_20261108_215617.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T21:56:17.606992+00:00` | 507,053 B | `3b4c5de571db0197...` |
+| `inegi_inpc_raw_20261108_220128.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T22:01:28.895971+00:00` | 661,148 B | `f4a57a2f34b5d4c7...` |
+| `inegi_inpc_raw_20261108_235900.json` | INEGI (API BIE-BISE INPC) | `2026-11-08T23:59:00.301922+00:00` | 661,148 B | `acfd62c48a63cccc...` |
+| `inegi_inpc_raw_20261109_013425.json` | INEGI (API BIE-BISE INPC) | `2026-11-09T01:34:25.313920+00:00` | 661,148 B | `35ae366c59827bcc...` |
+| `inegi_inpc_raw_20261109_214741.json` | INEGI (API BIE-BISE INPC) | `2026-11-09T21:47:41.027342+00:00` | 662,296 B | `f353d52fe421a302...` |
+| `inegi_inpc_raw_20261116_212859.json` | INEGI (API BIE-BISE INPC) | `2026-11-16T21:28:59.755795+00:00` | 662,296 B | `20763d45b0a52bbe...` |
+| `inegi_inpc_raw_20261123_230931.json` | INEGI (API BIE-BISE INPC) | `2026-11-23T23:09:31.192226+00:00` | 662,296 B | `8c6bd1af2e825960...` |
 | `denue_colima_raw_20261120_203817.zip` | INEGI (DENUE Colima) | `2026-11-20T20:38:53.786920+00:00` | 3,788,726 B | `948e292e567ce16a...` |
 | `denue_colima_raw_20261121_005715.zip` | INEGI (DENUE Colima) | `2026-11-21T00:57:20.208389+00:00` | 3,788,726 B | `948e292e567ce16a...` |
 | `marco_geoestadistico_colima_municipios_20261120_203817.geojson` | INEGI (Marco Geoestadístico GAIA) | `2026-11-20T20:38:57.923324+00:00` | 517,085 B | `a345fd583e0b9c35...` |
@@ -76,12 +76,12 @@ Además, `datos/linaje/tabla_linaje.parquet` almacena la columna `ids_origen_jso
 ### Ejemplo 1 — Fila agregada multivariada en `matriz_mensual_macro` (E1)
 * **Consulta:** `trazar("oro:matriz_mensual_macro:2026-09-01")`
 * **Valores en Capa Oro:** `inpc_mercancias = 152.518196161`, `tipo_cambio_fix_promedio = 17.264019`
-* **Fuente:** `Banxico+INEGI` | **Run ID:** `run_20261129_192119_f888f946`
+* **Fuente:** `Banxico+INEGI` | **Run ID:** `run_20261129_193449_3b82723d`
 * **Registros de origen (`n_registros_origen`):** **26** (5 observaciones mensuales de INPC + 21 cotizaciones diarias hábiles de `SF43718` en septiembre de 2026)
 * **Rango de fechas de origen:** `2026-09-01` a `2026-09-30`
 * **Archivos crudos en Bronce:**
-  - `datos/bronce/banxico_series_raw_20261123_230931.json` (SHA-256: `950a7577ca01006a...`, ingesta: `2026-11-23T23:09:47.138909+00:00`)
-  - `datos/bronce/inegi_inpc_raw_20261123_230931.json` (SHA-256: `223aba2e984ecbbb...`, ingesta: `2026-11-23T23:09:31.192226+00:00`)
+  - `datos/bronce/banxico_series_raw.json` (SHA-256: `73db3016c297fb7a...`, ingesta: `2026-11-29T19:33:54.008208+00:00`)
+  - `datos/bronce/inegi_inpc_raw_20261123_230931.json` (SHA-256: `8c6bd1af2e825960...`, ingesta: `2026-11-23T23:09:31.192226+00:00`)
 * **Muestra de `ids_origen` guardados para reconstrucción:** `['910392@2026-09-01', '910394@2026-09-01', '910395@2026-09-01', '910397@2026-09-01', 'SP74625@2026-09-01', 'SF43718@2026-09-01', 'SF43718@2026-09-02', 'SF43718@2026-09-03']` ... (26 en total)
 
 ### Ejemplo 2 — Fila sectorial en `comparativa_sectores` (E1)
@@ -89,7 +89,7 @@ Además, `datos/linaje/tabla_linaje.parquet` almacena la columna `ids_origen_jso
 * **Valor en Capa Oro:** `sector = Mercancías`, `nivel_indice = 152.518196161`, `var_mensual_pct = 0.1351%`
 * **Fuente:** `INEGI` | **Registros de origen:** `1` (`['910394@2026-09-01']`)
 * **Archivo crudo en Bronce:** `datos/bronce/inegi_inpc_raw_20261123_230931.json`
-* **Fecha de ingesta:** `2026-11-23T23:09:31.192226+00:00` | **SHA-256:** `223aba2e984ecbbb3e20bead39148cb005169cb8f4a721acff1ab1ce8e044810`
+* **Fecha de ingesta:** `2026-11-23T23:09:31.192226+00:00` | **SHA-256:** `8c6bd1af2e825960763550ee7c70b4189e7b71a990096125d17ee60421333374`
 
 ### Ejemplo 3 — Fila agregada municipal geoespacial en `densidad_comercial_escolar_municipios` (E2)
 * **Consulta:** `trazar("oro:densidad_comercial_escolar_municipios:002")` (Municipio de **Colima**, clave `002`)
@@ -106,7 +106,7 @@ Además, `datos/linaje/tabla_linaje.parquet` almacena la columna `ids_origen_jso
 
 ## 5. Resultado de la Auditoría Automatizada de Muestra Aleatoria
 
-La función `verificar_muestra_linaje(n_por_tabla=4, seed=42)` muestreó **20 filas aleatorias** a través de las 5 tablas de Capa Oro, abrió directamente los archivos crudos en `datos/bronce/` y reconstruyó sus valores desde cero:
+La función `verificar_muestra_linaje(n_por_tabla=4, seed=42)` muestreó **8 filas aleatorias** a través de las 5 tablas de Capa Oro, abrió directamente los archivos crudos en `datos/bronce/` y reconstruyó sus valores desde cero:
 
-* **Verificaciones exitosas:** **20 / 20 (100.0%)**
+* **Verificaciones exitosas:** **8 / 8 (100.0%)**
 * **Discrepancias detectadas:** **0**
