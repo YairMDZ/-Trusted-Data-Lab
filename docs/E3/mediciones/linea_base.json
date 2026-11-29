@@ -1,0 +1,259 @@
+{
+  "etiqueta": "linea_base",
+  "timestamp_utc": "2026-11-26T15:39:18.269231+00:00",
+  "target_dir": "C:\\Users\\molin\\.gemini\\antigravity\\brain\\bf55f801-6319-4f4a-a389-627914f9808d\\scratch\\baseline_wt",
+  "n_corridas": 5,
+  "maquina": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cores_fisicos": 6,
+    "cores_logicos": 12,
+    "ram_total_gb": 15.31,
+    "python": "3.12.9",
+    "metodo_memoria": "psutil.Process().memory_info().peak_wset (incluye memoria nativa C/NumPy/PyArrow/GDAL)"
+  },
+  "resumen": {
+    "tiempo_total_sec": {
+      "mediana": 42.416,
+      "min": 36.2202,
+      "max": 61.0382,
+      "media": 45.1705
+    },
+    "memoria_pico_mb": {
+      "mediana": 787.58,
+      "min": 757.51,
+      "max": 789.84,
+      "media": 781.95
+    },
+    "etapas_sec": {
+      "calidad": {
+        "mediana": 1.0205,
+        "min": 0.7769,
+        "max": 1.4589,
+        "media": 1.1307
+      },
+      "geoespacial": {
+        "mediana": 7.7532,
+        "min": 7.3853,
+        "max": 14.3584,
+        "media": 9.8616
+      },
+      "integracion": {
+        "mediana": 1.8851,
+        "min": 1.7129,
+        "max": 3.2476,
+        "media": 2.3465
+      },
+      "limpieza": {
+        "mediana": 4.0842,
+        "min": 3.4855,
+        "max": 7.6768,
+        "media": 5.102
+      },
+      "limpieza_atipicos": {
+        "mediana": 3.2986,
+        "min": 2.8534,
+        "max": 6.4504,
+        "media": 4.213
+      },
+      "limpieza_faltantes": {
+        "mediana": 0.7856,
+        "min": 0.6207,
+        "max": 1.2264,
+        "media": 0.889
+      },
+      "linaje": {
+        "mediana": 17.9016,
+        "min": 15.258,
+        "max": 27.0083,
+        "media": 19.7795
+      },
+      "reduccion_oro": {
+        "mediana": 0.1633,
+        "min": 0.1319,
+        "max": 0.2562,
+        "media": 0.1833
+      },
+      "transformacion": {
+        "mediana": 0.2853,
+        "min": 0.2568,
+        "max": 0.588,
+        "media": 0.3793
+      }
+    },
+    "warnings_por_corrida": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "errores_por_corrida": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "excepciones": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "tamanos_salida": {
+    "plata_bytes": 9461161,
+    "oro_bytes": 1456159,
+    "cuarentena_bytes": 75127329,
+    "linaje_bytes": 6545792,
+    "figuras_e1_bytes": 1424087,
+    "figuras_e2_bytes": 618788,
+    "total_salidas_bytes": 94633316,
+    "total_salidas_mb": 90.25
+  },
+  "reproducibilidad_2_corridas": {
+    "todas_identicas": true,
+    "detalle": {
+      "datos/plata/tabla_plata_long.parquet": true,
+      "datos/plata/tabla_plata_enriquecida.parquet": true,
+      "datos/plata/denue_colima_plata.parquet": true,
+      "datos/oro/matriz_mensual_macro.parquet": true,
+      "datos/oro/comparativa_sectores.parquet": true,
+      "datos/oro/densidad_comercial_escolar_municipios.parquet": true,
+      "datos/oro/densidad_comercial_escolar_localidad.parquet": true,
+      "datos/oro/densidad_comercial_escolar_ageb.parquet": true,
+      "datos/cuarentena/cuarentena_total.parquet": true,
+      "datos/cuarentena/cuarentena_denue.parquet": true
+    },
+    "nota": "Comparación de contenido analítico en Parquet (excluyendo run_id y timestamps de ejecución)."
+  },
+  "corridas": [
+    {
+      "total_sec": 36.2202,
+      "startup_import_sec": 5.5477,
+      "stages_sec": {
+        "integracion": 1.7129,
+        "calidad": 1.0205,
+        "limpieza_faltantes": 0.7856,
+        "limpieza_atipicos": 3.2986,
+        "transformacion": 0.2596,
+        "reduccion_oro": 0.1319,
+        "geoespacial": 7.3853,
+        "linaje": 16.0592,
+        "limpieza": 4.0842
+      },
+      "peak_memory_mb": 789.81,
+      "rss_end_mb": 568.25,
+      "log_counts": {
+        "WARNING": 0,
+        "ERROR": 0,
+        "CRITICAL": 0
+      },
+      "exception": null,
+      "returncode": 0,
+      "run_index": 1
+    },
+    {
+      "total_sec": 42.416,
+      "startup_import_sec": 5.1443,
+      "stages_sec": {
+        "integracion": 1.8851,
+        "calidad": 0.9697,
+        "limpieza_faltantes": 0.6207,
+        "limpieza_atipicos": 3.013,
+        "transformacion": 0.2568,
+        "reduccion_oro": 0.1361,
+        "geoespacial": 7.6936,
+        "linaje": 22.6704,
+        "limpieza": 3.6337
+      },
+      "peak_memory_mb": 757.51,
+      "rss_end_mb": 539.54,
+      "log_counts": {
+        "WARNING": 0,
+        "ERROR": 0,
+        "CRITICAL": 0
+      },
+      "exception": null,
+      "returncode": 0,
+      "run_index": 2
+    },
+    {
+      "total_sec": 49.111,
+      "startup_import_sec": 8.5159,
+      "stages_sec": {
+        "integracion": 3.2476,
+        "calidad": 1.4589,
+        "limpieza_faltantes": 1.2264,
+        "limpieza_atipicos": 6.4504,
+        "transformacion": 0.588,
+        "reduccion_oro": 0.229,
+        "geoespacial": 12.1177,
+        "linaje": 15.258,
+        "limpieza": 7.6768
+      },
+      "peak_memory_mb": 789.84,
+      "rss_end_mb": 567.35,
+      "log_counts": {
+        "WARNING": 0,
+        "ERROR": 0,
+        "CRITICAL": 0
+      },
+      "exception": null,
+      "returncode": 0,
+      "run_index": 3
+    },
+    {
+      "total_sec": 37.0673,
+      "startup_import_sec": 4.9537,
+      "stages_sec": {
+        "integracion": 1.7257,
+        "calidad": 0.7769,
+        "limpieza_faltantes": 0.6321,
+        "limpieza_atipicos": 2.8534,
+        "transformacion": 0.2853,
+        "reduccion_oro": 0.1633,
+        "geoespacial": 7.7532,
+        "linaje": 17.9016,
+        "limpieza": 3.4855
+      },
+      "peak_memory_mb": 787.58,
+      "rss_end_mb": 561.41,
+      "log_counts": {
+        "WARNING": 0,
+        "ERROR": 0,
+        "CRITICAL": 0
+      },
+      "exception": null,
+      "returncode": 0,
+      "run_index": 4
+    },
+    {
+      "total_sec": 61.0382,
+      "startup_import_sec": 7.668,
+      "stages_sec": {
+        "integracion": 3.1611,
+        "calidad": 1.4276,
+        "limpieza_faltantes": 1.1803,
+        "limpieza_atipicos": 5.4497,
+        "transformacion": 0.5067,
+        "reduccion_oro": 0.2562,
+        "geoespacial": 14.3584,
+        "linaje": 27.0083,
+        "limpieza": 6.63
+      },
+      "peak_memory_mb": 785.01,
+      "rss_end_mb": 562.59,
+      "log_counts": {
+        "WARNING": 0,
+        "ERROR": 0,
+        "CRITICAL": 0
+      },
+      "exception": null,
+      "returncode": 0,
+      "run_index": 5
+    }
+  ]
+}

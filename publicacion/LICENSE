@@ -1,0 +1,73 @@
+================================================================================
+LICENCIAMIENTO DUAL — TRUSTED DATA LAB (v1.0.0)
+================================================================================
+
+1. LICENCIA DEL CÓDIGO FUENTE (MIT License)
+--------------------------------------------------------------------------------
+Copyright (c) 2026 Yair Alejandro Molina Díaz / Trusted Data Lab
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. LICENCIA PROPUESTA PARA LOS DATOS DERIVADOS (CC BY 4.0) Y TÉRMINOS DE ORIGEN
+--------------------------------------------------------------------------------
+Los archivos tabulares derivados publicados en `publicacion/` (exclusivamente
+Capa Oro agregada, sin datos personales ni puntos individuales) se proponen bajo
+la licencia Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Condiciones de compatibilidad con las fuentes primarias oficiales:
+
+(A) INEGI — [VERIFICADO (CON ENLACE)]
+    Documento oficial: "Términos de Libre Uso de la Información del INEGI"
+    (Acuerdo de la Junta de Gobierno publicado en el Diario Oficial de la
+    Federación el 27 de noviembre de 2014).
+    Enlace oficial: https://www.inegi.org.mx/inegi/terminos.html
+    Alcance verificado: Permite copiar, publicar, distribuir, transmitir,
+    adaptar y explotar comercialmente la información del INEGI, con las
+    obligaciones de: (1) citar al INEGI como fuente de la información y la
+    fecha de consulta/edición, y (2) no sugerir patrocinio o respaldo oficial
+    del Instituto. Estos términos siguen aplicando a los datos de origen.
+
+(B) BANCO DE MÉXICO — [VERIFICADO (CON ENLACE)]
+    Documento oficial: Salvedad y políticas de uso del sitio de Banco de México.
+    Enlace oficial: https://www.banxico.org.mx/footer-es/salvedad-politicas-uso-banco-.html
+    Alcance verificado: Autoriza de manera general la reproducción o el uso de
+    la información de su sitio, condicionada a mencionar la fuente y la
+    dirección de Internet del Banco de México, estableciendo que el Banco no
+    asume responsabilidad por discrepancias ni por el uso de terceros.
+    Aclaraciones obligatorias:
+      1. Dicha página no menciona la API del SIE de forma explícita; su
+         aplicabilidad al consumo mediante la API del SIE es una interpretación
+         y no una confirmación expresa del Banco de México.
+      2. [PENDIENTE DE VERIFICACIÓN POR EL ESTUDIANTE]: verificar en los
+         metadatos del SIE la fuente original de SP74625 (si proviene del
+         INEGI, aplican también los Términos de Libre Uso del INEGI).
+      3. Atribución obligatoria para el paquete recomendado (`publicacion/completo/`):
+         "Fuente: Banco de México, Sistema de Información Económica (SIE),
+         https://www.banxico.org.mx"
+      4. Aviso obligatorio: los datos de este paquete están modificados
+         (estandarizados, agregados y transformados), pueden diferir de la
+         información definitiva publicada por el Banco de México y el Banco no
+         responde por discrepancias ni por el uso de terceros.
+
+(C) VARIANTES DEL PAQUETE
+    - `publicacion/completo/`   : Variante recomendada (INEGI + Banxico, con la
+                                  atribución y avisos obligatorios anteriores).
+    - `publicacion/solo_inegi/` : Variante alternativa conservadora (100 % INEGI).

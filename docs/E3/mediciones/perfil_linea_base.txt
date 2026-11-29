@@ -1,0 +1,79 @@
+=== TOP 35 FUNCIONES POR CUMTIME ===
+         54922682 function calls (53714347 primitive calls) in 83.998 seconds
+
+   Ordered by: cumulative time
+   List reduced from 13515 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.770    0.770   29.159   29.159 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\linaje.py:163(construir_linaje_completo)
+        2    0.020    0.010   24.157   12.078 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\linaje.py:559(verificar_muestra_linaje)
+        2    1.416    0.708   23.249   11.625 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\linaje.py:505(_cargar_indice_crudo_bronce)
+   106676    0.484    0.000   17.980    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\frame.py:1538(iterrows)
+   111284    1.218    0.000   16.623    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\series.py:369(__init__)
+        1    0.510    0.510   15.111   15.111 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\denue\plata_geo.py:431(construir_plata_geoespacial)
+    465/2    0.011    0.000   12.776    6.388 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:1033(get_window_extent)
+   1111/2    1.206    0.001   12.766    6.383 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:416(_get_layout)
+   3080/2    0.018    0.000   12.765    6.383 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:47(_get_text_metrics_with_cache)
+     35/2    0.000    0.000   12.765    6.383 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:114(_text_metrics)
+     53/2    4.686    0.088   12.765    6.383 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\backends\backend_agg.py:251(get_text_width_height_descent)
+        1    0.009    0.009   12.261   12.261 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\linaje.py:698(generar_documentacion_linaje)
+   113954    2.697    0.000   10.025    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\construction.py:531(sanitize_array)
+        1    0.031    0.031    9.178    9.178 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\denue\plata_geo.py:389(leer_capturas_denue_bronce)
+ 3029/275    0.037    0.000    8.877    0.032 <frozen importlib._bootstrap>:1349(_find_and_load)
+  2266/31    0.022    0.000    8.873    0.286 <frozen importlib._bootstrap>:1304(_find_and_load_unlocked)
+  2205/31    0.015    0.000    8.852    0.286 <frozen importlib._bootstrap>:911(_load_unlocked)
+  1924/30    0.015    0.000    8.850    0.295 <frozen importlib._bootstrap_external>:993(exec_module)
+  5222/52    0.008    0.000    8.820    0.170 <frozen importlib._bootstrap>:480(_call_with_frames_removed)
+       44    0.000    0.000    8.559    0.195 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\frame.py:2125(to_dict)
+       44    1.524    0.035    8.556    0.194 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\methods\to_dict.py:97(to_dict)
+   530200    1.023    0.000    8.198    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\series.py:945(__getitem__)
+   904/68    0.004    0.000    7.495    0.110 {built-in method builtins.__import__}
+        1    0.000    0.000    5.968    5.968 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\__init__.py:1(<module>)
+   530145    0.989    0.000    5.581    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\series.py:1029(_get_value)
+        1    0.000    0.000    4.972    4.972 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\limpieza.py:1(<module>)
+        3    0.103    0.034    4.889    1.630 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\linaje.py:384(_enriquecer_oro_geo)
+11426/10296    0.024    0.000    4.747    0.000 <frozen importlib._bootstrap>:1390(_handle_fromlist)
+  1865296    4.569    0.000    4.570    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\arrow\array.py:818(__iter__)
+12906909/12893398    3.439    0.000    4.439    0.000 {built-in method builtins.isinstance}
+    85648    2.828    0.000    4.244    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\string_arrow.py:195(_from_sequence)
+   449972    2.596    0.000    3.849    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\arrow\array.py:721(__getitem__)
+     1924    0.050    0.000    3.448    0.002 <frozen importlib._bootstrap_external>:1066(get_code)
+        1    0.000    0.000    3.306    3.306 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\__init__.py:1(<module>)
+        1    0.000    0.000    3.291    3.291 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\base.py:1(<module>)
+
+
+
+=== TOP 25 FUNCIONES POR TOTTIME ===
+         54922682 function calls (53714347 primitive calls) in 83.998 seconds
+
+   Ordered by: internal time
+   List reduced from 13515 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     53/2    4.686    0.088   12.765    6.383 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\backends\backend_agg.py:251(get_text_width_height_descent)
+  1865296    4.569    0.000    4.570    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\arrow\array.py:818(__iter__)
+12906909/12893398    3.439    0.000    4.439    0.000 {built-in method builtins.isinstance}
+    85648    2.828    0.000    4.244    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\string_arrow.py:195(_from_sequence)
+   113954    2.697    0.000   10.025    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\construction.py:531(sanitize_array)
+   449972    2.596    0.000    3.849    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\arrow\array.py:721(__getitem__)
+     1927    2.298    0.001    2.298    0.001 {built-in method _io.open_code}
+       38    2.120    0.056    2.427    0.064 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\formats\csvs.py:317(_save_chunk)
+  1851517    2.014    0.000    2.426    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\dtypes\cast.py:186(maybe_box_native)
+       44    1.524    0.035    8.556    0.194 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\methods\to_dict.py:97(to_dict)
+    75141    1.468    0.000    3.075    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\tools\numeric.py:50(to_numeric)
+        2    1.416    0.708   23.249   11.625 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\linaje.py:505(_cargar_indice_crudo_bronce)
+        3    1.242    0.414    1.757    0.586 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\parsers\c_parser_wrapper.py:203(read)
+   111284    1.218    0.000   16.623    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\series.py:369(__init__)
+   1111/2    1.206    0.001   12.766    6.383 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:416(_get_layout)
+3191212/2171840    1.112    0.000    1.512    0.000 {built-in method builtins.len}
+   530200    1.023    0.000    8.198    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\series.py:945(__getitem__)
+   530145    0.989    0.000    5.581    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\series.py:1029(_get_value)
+       34    0.964    0.028    0.964    0.028 {method 'encode' of 'ImagingEncoder' objects}
+     8190    0.906    0.000    0.908    0.000 {built-in method nt.stat}
+   540901    0.872    0.000    1.098    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\indexes\base.py:3601(get_loc)
+        1    0.770    0.770   29.159   29.159 C:\Users\molin\.gemini\antigravity\brain\bf55f801-6319-4f4a-a389-627914f9808d\scratch\baseline_wt\src\pipeline\linaje.py:163(construir_linaje_completo)
+   129895    0.764    0.000    1.095    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\generic.py:6119(__finalize__)
+   107788    0.619    0.000    1.527    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\string_arrow.py:134(__init__)
+    91563    0.579    0.000    1.442    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\string_.py:196(__init__)
+
+

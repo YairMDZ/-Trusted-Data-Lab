@@ -158,6 +158,11 @@ def leer_archivos_bronce(bronze_dir: Path) -> List[Dict[str, Any]]:
     registros_crudos: List[Dict[str, Any]] = []
 
     archivos_json = sorted(bronze_dir.glob("*.json"))
+    if not archivos_json:
+        raise FileNotFoundError(
+            f"No se encontraron archivos JSON de capa Bronce en '{bronze_dir}'. "
+            "Verifique la ruta o ejecute el extractor antes del pipeline."
+        )
     logger.info("Leyendo %d archivos crudos en %s...", len(archivos_json), bronze_dir)
 
     for ruta in archivos_json:
@@ -166,6 +171,16 @@ def leer_archivos_bronce(bronze_dir: Path) -> List[Dict[str, Any]]:
                 data = json.load(fp)
         except Exception as e:
             logger.error("Error al abrir JSON %s: %s", ruta.name, e)
+            registros_crudos.append({
+                "__json_corrupto": True,
+                "archivo_origen": ruta.name,
+                "fecha_captura_utc": datetime.utcnow().isoformat() + "Z",
+                "fuente": "Desconocida",
+                "cve_serie": "__ARCHIVO_CORRUPTO__",
+                "fecha_raw": "",
+                "valor_raw": "",
+                "registro_original": f"Archivo JSON corrupto: {ruta.name} ({type(e).__name__}: {e})",
+            })
             continue
 
         meta = data.get("metadata") or data.get("metadata_extraccion", {})
@@ -236,6 +251,19 @@ def integrar_datos_bronce(
     ahora_utc = datetime.utcnow().isoformat() + "Z"
 
     for r in registros_crudos:
+        if r.get("__json_corrupto"):
+            filas_cuarentena.append({
+                "registro_original": r["registro_original"],
+                "regla_violada": "json_corrupto_bronce",
+                "motivo_texto": r["registro_original"],
+                "fecha_hora_validacion": ahora_utc,
+                "archivo_captura_origen": r["archivo_origen"],
+                "fase_deteccion": "Fase 1: Lectura JSON Bronce",
+                "cve_serie": r["cve_serie"],
+                "fecha_raw": "",
+            })
+            continue
+
         cve = r["cve_serie"]
         # Caso 1: Series descartadas formalmente (628xxx, SP1, etc.)
         if cve not in ACTIVE_SERIES:
@@ -351,11 +379,18 @@ def integrar_datos_bronce(
             })
 
     # DataFrames finales
+    df_cuarentena_f1 = pd.DataFrame(filas_cuarentena)
+    if not filas_plata_long:
+        df_cuarentena_f1.to_parquet(cuarentena_dir / "cuarentena_integracion.parquet", index=False)
+        df_cuarentena_f1.to_csv(cuarentena_dir / "cuarentena_integracion.csv", index=False, encoding="utf-8")
+        raise ValueError(
+            f"Ningún archivo JSON en '{bronze_dir}' produjo registros válidos "
+            f"({len(df_cuarentena_f1)} descartados/corruptos registrados en cuarentena)."
+        )
+
     df_plata_long = pd.DataFrame(filas_plata_long)
     df_plata_long["fecha"] = pd.to_datetime(df_plata_long["fecha"])
     df_plata_long = df_plata_long.sort_values(by=["cve_serie", "fecha"]).reset_index(drop=True)
-
-    df_cuarentena_f1 = pd.DataFrame(filas_cuarentena)
 
     # Validar conciliación matemática estricta
     total_plata = len(df_plata_long)

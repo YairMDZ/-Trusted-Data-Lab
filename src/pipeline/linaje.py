@@ -120,6 +120,25 @@ def construir_manifiesto_bronce(
     denue/ y marco_geoestadistico/) y persiste datos/linaje/manifiesto_bronce.{parquet,csv}.
     """
     linaje_dir.mkdir(parents=True, exist_ok=True)
+    # Caché incremental de hashes SHA-256 por clave compuesta (ruta_relativa, tamano_bytes, mtime_ns).
+    # En una corrida en frío (sin manifiesto previo o sin columna mtime_ns) se recalculan todos los hashes.
+    cache_hashes: Dict[Tuple[str, int, int], Tuple[str, str]] = {}
+    man_previo = linaje_dir / "manifiesto_bronce.parquet"
+    if man_previo.exists():
+        try:
+            df_prev = pd.read_parquet(man_previo)
+            if {"ruta_relativa", "tamano_bytes", "mtime_ns", "sha256", "fecha_ingesta"}.issubset(df_prev.columns):
+                for rr, tb, mt, sh, fi in zip(
+                    df_prev["ruta_relativa"].astype(str),
+                    df_prev["tamano_bytes"].astype(int),
+                    df_prev["mtime_ns"].astype(int),
+                    df_prev["sha256"].astype(str),
+                    df_prev["fecha_ingesta"].astype(str),
+                ):
+                    cache_hashes[(rr, tb, mt)] = (sh, fi)
+        except Exception:
+            cache_hashes = {}
+
     filas = []
 
     patrones = [
@@ -133,14 +152,27 @@ def construir_manifiesto_bronce(
         for ruta in sorted(carpeta.glob(patron)):
             if "metadata" in ruta.name.lower():
                 continue
-            rel = ruta.relative_to(BASE_DIR).as_posix()
+            try:
+                rel = ruta.relative_to(BASE_DIR).as_posix()
+            except ValueError:
+                rel = ruta.relative_to(bronze_dir).as_posix()
+            st = ruta.stat()
+            tam = int(st.st_size)
+            mtime_ns = int(st.st_mtime_ns)
+            cached = cache_hashes.get((rel, tam, mtime_ns))
+            if cached is not None:
+                sha_val, f_ing = cached
+            else:
+                sha_val = calcular_sha256_archivo(ruta)
+                f_ing = _inferir_fecha_ingesta(ruta)
             filas.append({
                 "archivo": ruta.name,
                 "ruta_relativa": rel,
-                "sha256": calcular_sha256_archivo(ruta),
-                "fecha_ingesta": _inferir_fecha_ingesta(ruta),
+                "sha256": sha_val,
+                "fecha_ingesta": f_ing,
                 "fuente": _clasificar_fuente_archivo(ruta),
-                "tamano_bytes": ruta.stat().st_size,
+                "tamano_bytes": tam,
+                "mtime_ns": mtime_ns,
             })
 
     df_manifiesto = pd.DataFrame(filas).sort_values(["fuente", "archivo"]).reset_index(drop=True)
@@ -196,41 +228,48 @@ def construir_linaje_completo(
     df_tc_mensual = pd.read_parquet(plata_dir / "tipo_cambio_mensual.parquet")
     df_tc_mensual["fecha"] = pd.to_datetime(df_tc_mensual["fecha"])
 
-    # Linaje de tabla_plata_long (1:1 con Bronce)
-    for _, r in df_plata_long.iterrows():
-        f_iso = r["fecha"].strftime("%Y-%m-%d")
-        arch = str(r["archivo_origen"])
-        id_reg = f"plata:tabla_plata_long:{r['cve_serie']}:{f_iso}"
-        registros_linaje.append({
-            "id_registro": id_reg,
+    # Linaje de tabla_plata_long (1:1 con Bronce — vectorizado con zip)
+    pl_fechas = df_plata_long["fecha"].dt.strftime("%Y-%m-%d").tolist()
+    pl_cves = df_plata_long["cve_serie"].astype(str).tolist()
+    pl_fuentes = df_plata_long["fuente"].astype(str).tolist()
+    pl_archs = df_plata_long["archivo_origen"].astype(str).tolist()
+    pl_ts = df_plata_long["fecha_captura_utc"].astype(str).tolist()
+
+    registros_linaje.extend(
+        {
+            "id_registro": f"plata:tabla_plata_long:{cve}:{f_iso}",
             "capa": "plata",
             "tabla": "tabla_plata_long",
-            "fuente": str(r["fuente"]),
+            "fuente": fuente,
             "archivos_origen_bronce": arch,
-            "fecha_ingesta": mapa_ingesta.get(arch, str(r["fecha_captura_utc"])),
+            "fecha_ingesta": mapa_ingesta.get(arch, ts_cap),
             "n_registros_origen": 1,
             "fecha_min_origen": f_iso,
             "fecha_max_origen": f_iso,
             "hash_captura": mapa_hash.get(arch, ""),
             "run_id": run_id,
-            "ids_origen_json": json.dumps([f"{r['cve_serie']}@{f_iso}"], ensure_ascii=False),
-        })
+            "ids_origen_json": f'["{cve}@{f_iso}"]',
+        }
+        for f_iso, cve, fuente, arch, ts_cap in zip(pl_fechas, pl_cves, pl_fuentes, pl_archs, pl_ts)
+    )
 
     # Mapa auxiliar de cotizaciones diarias SF43718 por mes para reconstruir agregados mensuales
     df_tc_diario = df_plata_long[df_plata_long["cve_serie"] == "SF43718"].copy()
     df_tc_diario["mes_ts"] = df_tc_diario["fecha"].dt.to_period("M").dt.to_timestamp()
-    tc_por_mes: Dict[pd.Timestamp, pd.DataFrame] = {
-        mes: grp.sort_values("fecha") for mes, grp in df_tc_diario.groupby("mes_ts")
-    }
+    tc_por_mes: Dict[pd.Timestamp, Tuple[List[str], List[str]]] = {}
+    for mes, grp in df_tc_diario.groupby("mes_ts", sort=False):
+        grp_s = grp.sort_values("fecha")
+        tc_por_mes[mes] = (
+            sorted(grp_s["archivo_origen"].astype(str).unique().tolist()),
+            grp_s["fecha"].dt.strftime("%Y-%m-%d").tolist(),
+        )
 
     # Linaje de tipo_cambio_mensual (agregado diario -> mensual)
-    for _, r in df_tc_mensual.iterrows():
-        mes_ts = r["fecha"]
+    for mes_ts in df_tc_mensual["fecha"].tolist():
         mes_iso = mes_ts.strftime("%Y-%m-%d")
-        grp_d = tc_por_mes.get(mes_ts)
-        if grp_d is not None and len(grp_d) > 0:
-            archs = sorted(grp_d["archivo_origen"].unique().tolist())
-            fechas_d = grp_d["fecha"].dt.strftime("%Y-%m-%d").tolist()
+        info_d = tc_por_mes.get(mes_ts)
+        if info_d is not None and info_d[1]:
+            archs, fechas_d = info_d
             ids_orig = [f"SF43718@{fd}" for fd in fechas_d]
             f_min, f_max = fechas_d[0], fechas_d[-1]
             n_orig = len(fechas_d)
@@ -257,37 +296,41 @@ def construir_linaje_completo(
     # --------------------------------------------------------------------------
     # B1. matriz_mensual_macro
     series_mensuales = ["910392", "910394", "910395", "910397", "SP74625"]
-    df_m_plata = df_plata_long[df_plata_long["cve_serie"].isin(series_mensuales)].copy()
-    plata_por_mes: Dict[pd.Timestamp, pd.DataFrame] = {
-        f: grp for f, grp in df_m_plata.groupby("fecha")
-    }
+    df_m_plata = df_plata_long[df_plata_long["cve_serie"].isin(series_mensuales)]
+    plata_por_mes: Dict[pd.Timestamp, Tuple[List[str], List[str], List[str]]] = {}
+    for f, grp in df_m_plata.groupby("fecha", sort=False):
+        f_str = f.strftime("%Y-%m-%d")
+        plata_por_mes[f] = (
+            grp["archivo_origen"].astype(str).tolist(),
+            grp["fuente"].astype(str).tolist(),
+            [f"{c}@{f_str}" for c in grp["cve_serie"].astype(str).tolist()],
+        )
 
     matriz_macro = _limpiar_columnas_linaje_previas(pd.read_parquet(oro_dir / "matriz_mensual_macro.parquet"))
     matriz_macro["fecha"] = pd.to_datetime(matriz_macro["fecha"])
 
     lin_macro_cols: List[Dict[str, Any]] = []
-    for _, row in matriz_macro.iterrows():
-        f_ts = row["fecha"]
+    for f_ts in matriz_macro["fecha"].tolist():
         f_iso = f_ts.strftime("%Y-%m-%d")
         id_reg = f"oro:matriz_mensual_macro:{f_iso}"
 
-        grp_m = plata_por_mes.get(f_ts, pd.DataFrame())
-        grp_tc = tc_por_mes.get(f_ts, pd.DataFrame())
+        info_m = plata_por_mes.get(f_ts)
+        info_tc = tc_por_mes.get(f_ts)
 
-        archs = sorted(
-            set(grp_m["archivo_origen"].tolist() if len(grp_m) else [])
-            | set(grp_tc["archivo_origen"].tolist() if len(grp_tc) else [])
-        )
-        fuentes = sorted(
-            set(grp_m["fuente"].tolist() if len(grp_m) else [])
-            | ({"Banxico"} if len(grp_tc) else set())
-        )
-        ids_orig = [f"{r['cve_serie']}@{r['fecha'].strftime('%Y-%m-%d')}" for _, r in grp_m.iterrows()]
-        fechas_orig = [f_iso] if len(grp_m) else []
-        if len(grp_tc):
-            fechas_tc = grp_tc["fecha"].dt.strftime("%Y-%m-%d").tolist()
+        archs_set = set(info_m[0]) if info_m else set()
+        fuentes_set = set(info_m[1]) if info_m else set()
+        ids_orig = list(info_m[2]) if info_m else []
+        fechas_orig = [f_iso] if info_m else []
+
+        if info_tc and info_tc[1]:
+            archs_set.update(info_tc[0])
+            fuentes_set.add("Banxico")
+            fechas_tc = info_tc[1]
             ids_orig.extend([f"SF43718@{fd}" for fd in fechas_tc])
             fechas_orig.extend(fechas_tc)
+
+        archs = sorted(archs_set)
+        fuentes = sorted(fuentes_set)
 
         meta_fila = {
             "id_registro": id_reg,
@@ -312,26 +355,25 @@ def construir_linaje_completo(
     matriz_macro.to_parquet(oro_dir / "matriz_mensual_macro.parquet", index=False)
     matriz_macro.to_csv(oro_dir / "matriz_mensual_macro.csv", index=False, encoding="utf-8")
 
-    # B2. comparativa_sectores
-    plata_idx = df_plata_long.set_index(["cve_serie", "fecha"])
+    # B2. comparativa_sectores (lookup O(1) con diccionario en lugar de .loc en iterrows)
+    plata_lookup: Dict[Tuple[str, str], Tuple[str, str, str]] = {
+        (cve, f_iso): (arch, fuente, ts_cap)
+        for f_iso, cve, fuente, arch, ts_cap in zip(pl_fechas, pl_cves, pl_fuentes, pl_archs, pl_ts)
+    }
     comp_sec = _limpiar_columnas_linaje_previas(pd.read_parquet(oro_dir / "comparativa_sectores.parquet"))
     comp_sec["fecha"] = pd.to_datetime(comp_sec["fecha"])
 
     lin_sec_cols: List[Dict[str, Any]] = []
-    for _, row in comp_sec.iterrows():
-        cve = str(row["cve_serie"])
-        f_ts = row["fecha"]
-        f_iso = f_ts.strftime("%Y-%m-%d")
+    cs_cves = comp_sec["cve_serie"].astype(str).tolist()
+    cs_fechas = comp_sec["fecha"].dt.strftime("%Y-%m-%d").tolist()
+    for cve, f_iso in zip(cs_cves, cs_fechas):
         id_reg = f"oro:comparativa_sectores:{cve}:{f_iso}"
-
-        origen = plata_idx.loc[(cve, f_ts)]
-        arch = str(origen["archivo_origen"])
-        fuente = str(origen["fuente"])
+        arch, fuente, ts_cap = plata_lookup[(cve, f_iso)]
         meta_fila = {
             "id_registro": id_reg,
             "fuente": fuente,
             "archivos_origen_bronce": arch,
-            "fecha_ingesta": mapa_ingesta.get(arch, str(origen["fecha_captura_utc"])),
+            "fecha_ingesta": mapa_ingesta.get(arch, ts_cap),
             "n_registros_origen": 1,
             "fecha_min_origen": f_iso,
             "fecha_max_origen": f_iso,
@@ -343,7 +385,7 @@ def construir_linaje_completo(
             **meta_fila,
             "capa": "oro",
             "tabla": "comparativa_sectores",
-            "ids_origen_json": json.dumps([f"{cve}@{f_iso}"], ensure_ascii=False),
+            "ids_origen_json": f'["{cve}@{f_iso}"]',
         })
 
     comp_sec = pd.concat([comp_sec.reset_index(drop=True), pd.DataFrame(lin_sec_cols)], axis=1)
@@ -356,31 +398,37 @@ def construir_linaje_completo(
     ruta_denue_plata = plata_dir / "denue_colima_plata.parquet"
     ruta_marco_plata = plata_dir / "marco_geoestadistico_colima_plata.parquet"
     if ruta_denue_plata.exists() and ruta_marco_plata.exists():
-        gdf_denue = gpd.read_parquet(ruta_denue_plata)
-        df_denue = pd.DataFrame(gdf_denue.drop(columns=["geometry"]))
-        gdf_marco = gpd.read_parquet(ruta_marco_plata)
-        arch_marco = str(gdf_marco["archivo_origen_marco"].iloc[0])
+        # Leer únicamente las columnas tabulares necesarias sin cargar geometrías WKB
+        cols_denue_lin = ["id_establecimiento", "cve_mun", "cve_loc", "ageb", "fecha_alta", "fecha_captura_utc", "archivo_origen"]
+        df_denue = pd.read_parquet(ruta_denue_plata, columns=cols_denue_lin)
+        df_marco_col = pd.read_parquet(ruta_marco_plata, columns=["archivo_origen_marco"])
+        arch_marco = str(df_marco_col["archivo_origen_marco"].iloc[0])
 
-        # Linaje de Plata geoespacial (1:1 con DENUE Bronce)
-        for _, r in df_denue.iterrows():
-            arch = str(r["archivo_origen"])
-            fa = str(r.get("fecha_alta", "")) or str(r["fecha_captura_utc"])[:10]
-            registros_linaje.append({
-                "id_registro": f"plata:denue_colima_plata:{r['id_establecimiento']}",
+        # Linaje de Plata geoespacial (1:1 con DENUE Bronce — vectorizado con zip)
+        dn_ids = df_denue["id_establecimiento"].astype(str).tolist()
+        dn_archs = df_denue["archivo_origen"].astype(str).tolist()
+        dn_fas = df_denue["fecha_alta"].fillna("").astype(str).tolist()
+        dn_ts = df_denue["fecha_captura_utc"].astype(str).tolist()
+
+        registros_linaje.extend(
+            {
+                "id_registro": f"plata:denue_colima_plata:{eid}",
                 "capa": "plata",
                 "tabla": "denue_colima_plata",
                 "fuente": "INEGI_DENUE",
                 "archivos_origen_bronce": arch,
-                "fecha_ingesta": mapa_ingesta.get(arch, str(r["fecha_captura_utc"])),
+                "fecha_ingesta": mapa_ingesta.get(arch, ts_cap),
                 "n_registros_origen": 1,
-                "fecha_min_origen": fa,
-                "fecha_max_origen": fa,
+                "fecha_min_origen": fa if fa and fa != "nan" else ts_cap[:10],
+                "fecha_max_origen": fa if fa and fa != "nan" else ts_cap[:10],
                 "hash_captura": mapa_hash.get(arch, ""),
                 "run_id": run_id,
-                "ids_origen_json": json.dumps([str(r["id_establecimiento"])], ensure_ascii=False),
-            })
+                "ids_origen_json": f'["{eid}"]',
+            }
+            for eid, arch, fa, ts_cap in zip(dn_ids, dn_archs, dn_fas, dn_ts)
+        )
 
-        # Helper para tablas Oro geoespaciales agregadas
+        # Helper O(N) con groupby para tablas Oro geoespaciales agregadas
         def _enriquecer_oro_geo(
             nombre_tabla: str,
             clave_cols: List[str],
@@ -390,25 +438,40 @@ def construir_linaje_completo(
             if not ruta_p.exists():
                 return
             df_oro = _limpiar_columnas_linaje_previas(pd.read_parquet(ruta_p))
+
+            # Pre-agrupar df_denue en O(N) por clave_cols
+            grupos: Dict[Tuple[str, ...], Tuple[List[str], List[str], List[str]]] = {}
+            key_cols_str = [df_denue[c].astype(str).tolist() for c in clave_cols]
+            for idx_row, (eid, arch, fa) in enumerate(zip(dn_ids, dn_archs, dn_fas)):
+                k = tuple(col[idx_row] for col in key_cols_str)
+                entry = grupos.get(k)
+                if entry is None:
+                    grupos[k] = ([eid], [arch], [fa] if fa and fa != "nan" else [])
+                else:
+                    entry[0].append(eid)
+                    entry[1].append(arch)
+                    if fa and fa != "nan":
+                        entry[2].append(fa)
+
             lin_rows: List[Dict[str, Any]] = []
+            oro_key_lists = [df_oro[c].astype(str).tolist() for c in clave_cols]
+            oro_muns = df_oro["cve_mun"].astype(str).tolist() if "cve_mun" in df_oro.columns else [""] * len(df_oro)
 
-            for _, row in df_oro.iterrows():
-                mask = pd.Series(True, index=df_denue.index)
-                partes_id = []
-                for c in clave_cols:
-                    val = str(row[c])
-                    mask &= df_denue[c].astype(str) == val
-                    partes_id.append(val)
+            for i_oro in range(len(df_oro)):
+                partes_id = tuple(col[i_oro] for col in oro_key_lists)
+                entry = grupos.get(partes_id)
+                if entry is not None:
+                    ids_est = sorted(entry[0])
+                    archs_set = set(entry[1])
+                    fechas_alta = sorted(entry[2])
+                else:
+                    ids_est, archs_set, fechas_alta = [], set(), []
 
-                sub = df_denue[mask]
+                if incluir_marco:
+                    archs_set.add(arch_marco)
+                archs = sorted(archs_set)
+
                 id_reg = f"oro:{nombre_tabla}:" + ":".join(partes_id)
-                archs = sorted(sub["archivo_origen"].unique().tolist())
-                if incluir_marco and arch_marco not in archs:
-                    archs.append(arch_marco)
-                archs = sorted(archs)
-
-                ids_est = sorted(sub["id_establecimiento"].astype(str).tolist())
-                fechas_alta = sorted([f for f in sub["fecha_alta"].astype(str).tolist() if f and f != "nan"])
                 f_min = fechas_alta[0] if fechas_alta else str(mapa_ingesta.get(arch_marco, ""))[:10]
                 f_max = fechas_alta[-1] if fechas_alta else str(mapa_ingesta.get(arch_marco, ""))[:10]
 
@@ -429,7 +492,7 @@ def construir_linaje_completo(
                     "capa": "oro",
                     "tabla": nombre_tabla,
                     "ids_origen_json": json.dumps(
-                        {"denue_ids": ids_est, "marco_cvegeo": f"06{row['cve_mun']}"} if incluir_marco else {"denue_ids": ids_est},
+                        {"denue_ids": ids_est, "marco_cvegeo": f"06{oro_muns[i_oro]}"} if incluir_marco else {"denue_ids": ids_est},
                         ensure_ascii=False,
                     ),
                 })
@@ -542,15 +605,25 @@ def _cargar_indice_crudo_bronce(bronze_dir: Path) -> Dict[str, Any]:
                     txt = raw_bytes.decode("utf-8-sig")
                 except UnicodeDecodeError:
                     txt = raw_bytes.decode("latin-1")
-                df_z = pd.read_csv(io.StringIO(txt), dtype=str, low_memory=False)
+                df_z = pd.read_csv(
+                    io.StringIO(txt),
+                    usecols=["id", "codigo_act", "cve_mun", "cve_loc", "ageb"],
+                    dtype=str,
+                    low_memory=False,
+                )
+                ids_col = df_z["id"].fillna("").str.strip().tolist()
+                cod_col = df_z["codigo_act"].fillna("").str.strip().tolist()
+                mun_col = df_z["cve_mun"].fillna("").str.strip().str.zfill(3).tolist()
+                loc_col = df_z["cve_loc"].fillna("").str.strip().str.zfill(4).tolist()
+                ageb_col = df_z["ageb"].fillna("").str.strip().tolist()
                 denue_crudo[zpath.name] = {
-                    str(r["id"]).strip(): {
-                        "codigo_act": str(r["codigo_act"]).strip(),
-                        "cve_mun": str(r["cve_mun"]).strip().zfill(3),
-                        "cve_loc": str(r["cve_loc"]).strip().zfill(4),
-                        "ageb": str(r["ageb"]).strip(),
+                    eid: {
+                        "codigo_act": cod,
+                        "cve_mun": mun,
+                        "cve_loc": loc,
+                        "ageb": ageb,
                     }
-                    for _, r in df_z[["id", "codigo_act", "cve_mun", "cve_loc", "ageb"]].iterrows()
+                    for eid, cod, mun, loc, ageb in zip(ids_col, cod_col, mun_col, loc_col, ageb_col)
                 }
 
     return {"macro": inegi_banxico, "denue": denue_crudo}
@@ -700,12 +773,14 @@ def generar_documentacion_linaje(
     linaje_dir: Path = BASE_DIR / "datos" / "linaje",
     bronze_dir: Path = BASE_DIR / "datos" / "bronce",
     oro_dir: Path = BASE_DIR / "datos" / "oro",
-) -> None:
+    verif: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
     """Genera docs/E2/linaje.md con arquitectura de trazabilidad y 3 ejemplos reales."""
     docs_linaje_path.parent.mkdir(parents=True, exist_ok=True)
     df_man = pd.read_parquet(linaje_dir / "manifiesto_bronce.parquet")
     df_lin = pd.read_parquet(linaje_dir / "tabla_linaje.parquet")
-    verif = verificar_muestra_linaje(n_por_tabla=4, seed=42, bronze_dir=bronze_dir, oro_dir=oro_dir, linaje_dir=linaje_dir)
+    if verif is None:
+        verif = verificar_muestra_linaje(n_por_tabla=4, seed=42, bronze_dir=bronze_dir, oro_dir=oro_dir, linaje_dir=linaje_dir)
 
     # 3 ejemplos concretos reales
     ej1 = trazar("oro:matriz_mensual_macro:2026-09-01", linaje_dir=linaje_dir)

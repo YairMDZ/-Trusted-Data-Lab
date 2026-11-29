@@ -121,3 +121,36 @@ El flujo automatizado se encuentra en `.github/workflows/captura.yml`. Para que 
    - `BANXICO_API_TOKEN`
 
 El workflow se ejecutará automáticamente en cada `push` o puede dispararse manualmente mediante el botón **Run workflow** (`workflow_dispatch`).
+
+---
+
+## 6. Uso del Dataset Curado Publicado (Entrega E3)
+
+El dataset curado de **Capa Oro** (versión **`1.0.1`**, licencia **CC BY 4.0**) está **publicado en Zenodo** e incluye exclusivamente las **5 tablas agregadas** en formatos **Apache Parquet** y **CSV (UTF-8)** (sin puntos individuales de establecimientos ni datos personales), con verificación criptográfica SHA-256, diccionario de datos, metadatos de cita en [`CITATION.cff`](CITATION.cff) y **Datasheet for Datasets** completo en [`docs/E3/datasheet.md`](docs/E3/datasheet.md). La copia exacta de lo publicado reside en [`publicacion/_subir_zenodo/`](publicacion/_subir_zenodo/).
+
+* **DOI de la versión `1.0.1`:** [`10.5281/zenodo.24660077`](https://doi.org/10.5281/zenodo.24660077)
+* **DOI de todas las versiones (siempre apunta a la más reciente):** [`10.5281/zenodo.24658772`](https://doi.org/10.5281/zenodo.24658772)
+* **Cómo citar:**  
+  > Molina Díaz, Y. A. (2026). Trusted Data Lab: Dataset Curado de Precios al Consumidor (INPC), Tipo de Cambio FIX y Densidad Comercial Escolar en Colima (v1.0.1) [Dataset]. Zenodo. https://doi.org/10.5281/zenodo.24660077
+* **Historial de versiones:**
+  - `1.0.1` (2026-11-29, DOI `10.5281/zenodo.24660077`): corrige la documentación (`CITATION.cff`, `README.md`, `DICCIONARIO_DATOS.md`) y elimina los `.sha256` individuales; tablas idénticas a la `1.0.0`.
+  - `1.0.0` (2026-11-29, DOI `10.5281/zenodo.24658773`): publicación inicial (documentación sin corregir; solo referencia histórica).
+
+### Variantes Locales en `publicacion/`
+* **`publicacion/completo/` *(variante recomendada y publicada en Zenodo v1.0.1)***: incluye las 5 tablas Oro completas (INEGI + Banco de México `SP74625` y `SF43718`). Fuentes: INEGI (`https://www.inegi.org.mx`, Términos de Libre Uso) y Banco de México, Sistema de Información Económica (SIE), `https://www.banxico.org.mx` (datos modificados; pueden diferir de la información definitiva; el Banco de México no responde por su uso).
+* **`publicacion/solo_inegi/` *(alternativa local conservadora)***: 100 % derivada de datos abiertos del INEGI (INPC, DENUE y Marco Geoestadístico), cubierta por los *Términos de Libre Uso del INEGI* (DOF 27/11/2014).
+
+### Ejemplo Rápido de Carga y Validación
+```python
+import pandas as pd
+
+df_macro = pd.read_parquet("publicacion/completo/matriz_mensual_macro.parquet")
+df_mun = pd.read_parquet("publicacion/completo/densidad_comercial_escolar_municipios.parquet")
+```
+
+Para reproducir el pipeline optimizado, las mediciones de rendimiento (`docs/E3/optimizacion.md`) y la batería completa de 39 pruebas:
+```bash
+python src/pipeline/run.py
+python src/pipeline/empaquetar_publicacion.py
+pytest -v tests/
+```

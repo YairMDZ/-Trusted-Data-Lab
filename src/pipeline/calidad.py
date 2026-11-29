@@ -97,6 +97,14 @@ class PuertaCalidad:
         ahora_utc = datetime.now(timezone.utc).isoformat()
         filas_cuarentena_pandera: List[Dict[str, Any]] = []
 
+        # Validación estructural explícita: rechazar DataFrames con columnas obligatorias ausentes
+        cols_requeridas = set(esquema_plata_long.columns.keys())
+        faltantes = cols_requeridas - set(df.columns)
+        if faltantes:
+            raise ValueError(
+                f"Columnas obligatorias ausentes en Puerta de Calidad: {sorted(faltantes)}"
+            )
+
         try:
             df_validado = esquema_plata_long.validate(df, lazy=True)
             logger.info("Puerta de Calidad superada: 100%% de los registros (%d) conformes.", len(df_validado))

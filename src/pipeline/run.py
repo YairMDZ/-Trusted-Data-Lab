@@ -153,13 +153,14 @@ def ejecutar_pipeline() -> int:
     # FASE E2-LINAJE: Trazabilidad End-to-End de Plata y Oro hasta Bronce
     # --------------------------------------------------------------------------
     logger.info("\n--- [FASE E2-LINAJE] CONSTRUCCIÓN Y VERIFICACIÓN DE LINAJE ---")
+    from src.pipeline.linaje import generar_documentacion_linaje
     linaje_dir = BASE_DIR / "datos" / "linaje"
     df_manifiesto, df_linaje, run_id = construir_linaje_completo(
         bronze_dir=bronze_dir,
         plata_dir=plata_dir,
         oro_dir=oro_dir,
         linaje_dir=linaje_dir,
-        docs_linaje_path=BASE_DIR / "docs" / "E2" / "linaje.md",
+        docs_linaje_path=None,
     )
     verif_linaje = verificar_muestra_linaje(
         n_por_tabla=4,
@@ -170,6 +171,13 @@ def ejecutar_pipeline() -> int:
     )
     if verif_linaje["fallidos"] > 0:
         raise RuntimeError(f"FALLA DE AUDITORÍA DE LINAJE: {verif_linaje['fallidos']} registros no coinciden con Bronce.")
+    generar_documentacion_linaje(
+        docs_linaje_path=BASE_DIR / "docs" / "E2" / "linaje.md",
+        linaje_dir=linaje_dir,
+        bronze_dir=bronze_dir,
+        oro_dir=oro_dir,
+        verif=verif_linaje,
+    )
 
     # Recargar tablas Oro de E1 enriquecidas con columnas de linaje para métricas de consola
     matriz_macro = pd.read_parquet(oro_dir / "matriz_mensual_macro.parquet")

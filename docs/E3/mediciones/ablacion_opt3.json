@@ -1,0 +1,203 @@
+{
+  "etiqueta": "opt3_linaje_vectorizado_groupby",
+  "timestamp_utc": "2026-11-26T15:53:53.433962+00:00",
+  "target_dir": ".",
+  "n_corridas": 3,
+  "maquina": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
+    "cores_fisicos": 6,
+    "cores_logicos": 12,
+    "ram_total_gb": 15.31,
+    "python": "3.12.9",
+    "metodo_memoria": "psutil.Process().memory_info().peak_wset (incluye memoria nativa C/NumPy/PyArrow/GDAL)"
+  },
+  "resumen": {
+    "tiempo_total_sec": {
+      "mediana": 18.6345,
+      "min": 18.3765,
+      "max": 41.0032,
+      "media": 26.0047
+    },
+    "memoria_pico_mb": {
+      "mediana": 658.68,
+      "min": 658.64,
+      "max": 666.45,
+      "media": 661.2567
+    },
+    "etapas_sec": {
+      "calidad": {
+        "mediana": 1.0523,
+        "min": 0.918,
+        "max": 1.904,
+        "media": 1.2914
+      },
+      "geoespacial": {
+        "mediana": 3.9545,
+        "min": 3.8801,
+        "max": 9.7442,
+        "media": 5.8596
+      },
+      "integracion": {
+        "mediana": 2.1939,
+        "min": 1.9547,
+        "max": 4.0846,
+        "media": 2.7444
+      },
+      "limpieza": {
+        "mediana": 4.059,
+        "min": 4.0361,
+        "max": 8.8381,
+        "media": 5.6444
+      },
+      "limpieza_atipicos": {
+        "mediana": 3.2326,
+        "min": 3.1739,
+        "max": 7.2836,
+        "media": 4.5634
+      },
+      "limpieza_faltantes": {
+        "mediana": 0.8851,
+        "min": 0.8035,
+        "max": 1.5545,
+        "media": 1.081
+      },
+      "linaje": {
+        "mediana": 2.2669,
+        "min": 2.2628,
+        "max": 3.7047,
+        "media": 2.7448
+      },
+      "reduccion_oro": {
+        "mediana": 0.1601,
+        "min": 0.1302,
+        "max": 0.8087,
+        "media": 0.3663
+      },
+      "transformacion": {
+        "mediana": 0.3181,
+        "min": 0.2568,
+        "max": 0.6759,
+        "media": 0.4169
+      }
+    },
+    "warnings_por_corrida": [
+      0,
+      0,
+      0
+    ],
+    "errores_por_corrida": [
+      0,
+      0,
+      0
+    ],
+    "excepciones": [
+      null,
+      null,
+      null
+    ]
+  },
+  "tamanos_salida": {
+    "plata_bytes": 9853043,
+    "oro_bytes": 1464614,
+    "cuarentena_bytes": 74734203,
+    "linaje_bytes": 6710061,
+    "figuras_e1_bytes": 1424087,
+    "figuras_e2_bytes": 618788,
+    "total_salidas_bytes": 94804796,
+    "total_salidas_mb": 90.41
+  },
+  "reproducibilidad_2_corridas": {
+    "todas_identicas": true,
+    "detalle": {
+      "datos/plata/tabla_plata_long.parquet": true,
+      "datos/plata/tabla_plata_enriquecida.parquet": true,
+      "datos/plata/denue_colima_plata.parquet": true,
+      "datos/oro/matriz_mensual_macro.parquet": true,
+      "datos/oro/comparativa_sectores.parquet": true,
+      "datos/oro/densidad_comercial_escolar_municipios.parquet": true,
+      "datos/oro/densidad_comercial_escolar_localidad.parquet": true,
+      "datos/oro/densidad_comercial_escolar_ageb.parquet": true,
+      "datos/cuarentena/cuarentena_total.parquet": true,
+      "datos/cuarentena/cuarentena_denue.parquet": true
+    },
+    "nota": "Comparación de contenido analítico en Parquet (excluyendo run_id y timestamps de ejecución)."
+  },
+  "corridas": [
+    {
+      "total_sec": 18.3765,
+      "startup_import_sec": 4.8953,
+      "stages_sec": {
+        "integracion": 1.9547,
+        "calidad": 0.918,
+        "limpieza_faltantes": 0.8851,
+        "limpieza_atipicos": 3.1739,
+        "transformacion": 0.2568,
+        "reduccion_oro": 0.1302,
+        "geoespacial": 3.8801,
+        "linaje": 2.2628,
+        "limpieza": 4.059
+      },
+      "peak_memory_mb": 658.68,
+      "rss_end_mb": 474.47,
+      "log_counts": {
+        "WARNING": 0,
+        "ERROR": 0,
+        "CRITICAL": 0
+      },
+      "exception": null,
+      "returncode": 0,
+      "run_index": 1
+    },
+    {
+      "total_sec": 18.6345,
+      "startup_import_sec": 4.6334,
+      "stages_sec": {
+        "integracion": 2.1939,
+        "calidad": 1.0523,
+        "limpieza_faltantes": 0.8035,
+        "limpieza_atipicos": 3.2326,
+        "transformacion": 0.3181,
+        "reduccion_oro": 0.1601,
+        "geoespacial": 3.9545,
+        "linaje": 2.2669,
+        "limpieza": 4.0361
+      },
+      "peak_memory_mb": 658.64,
+      "rss_end_mb": 490.34,
+      "log_counts": {
+        "WARNING": 0,
+        "ERROR": 0,
+        "CRITICAL": 0
+      },
+      "exception": null,
+      "returncode": 0,
+      "run_index": 2
+    },
+    {
+      "total_sec": 41.0032,
+      "startup_import_sec": 11.2171,
+      "stages_sec": {
+        "integracion": 4.0846,
+        "calidad": 1.904,
+        "limpieza_faltantes": 1.5545,
+        "limpieza_atipicos": 7.2836,
+        "transformacion": 0.6759,
+        "reduccion_oro": 0.8087,
+        "geoespacial": 9.7442,
+        "linaje": 3.7047,
+        "limpieza": 8.8381
+      },
+      "peak_memory_mb": 666.45,
+      "rss_end_mb": 510.08,
+      "log_counts": {
+        "WARNING": 0,
+        "ERROR": 0,
+        "CRITICAL": 0
+      },
+      "exception": null,
+      "returncode": 0,
+      "run_index": 3
+    }
+  ]
+}

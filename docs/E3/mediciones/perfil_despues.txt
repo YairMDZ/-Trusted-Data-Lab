@@ -1,0 +1,79 @@
+=== TOP 35 FUNCIONES POR CUMTIME ===
+         15096898 function calls (14884713 primitive calls) in 26.229 seconds
+
+   Ordered by: cumulative time
+   List reduced from 13527 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    465/2    0.006    0.000   10.614    5.307 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:1033(get_window_extent)
+   1111/2    0.689    0.001   10.607    5.303 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:416(_get_layout)
+   3080/2    0.009    0.000   10.606    5.303 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:47(_get_text_metrics_with_cache)
+     35/2    0.000    0.000   10.606    5.303 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:114(_text_metrics)
+     53/2    3.780    0.071   10.606    5.303 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\backends\backend_agg.py:251(get_text_width_height_descent)
+ 2948/189    0.027    0.000    7.317    0.039 <frozen importlib._bootstrap>:1349(_find_and_load)
+  2266/31    0.021    0.000    7.314    0.236 <frozen importlib._bootstrap>:1304(_find_and_load_unlocked)
+  2205/31    0.011    0.000    7.299    0.235 <frozen importlib._bootstrap>:911(_load_unlocked)
+  1924/30    0.011    0.000    7.298    0.243 <frozen importlib._bootstrap_external>:993(exec_module)
+  5222/52    0.006    0.000    7.271    0.140 <frozen importlib._bootstrap>:480(_call_with_frames_removed)
+   904/68    0.003    0.000    6.441    0.095 {built-in method builtins.__import__}
+        1    0.000    0.000    5.308    5.308 C:\Users\molin\Documents\7 SEMESTRE\ING Datos\Programas ING DATOS\Trusted Data Lab\src\pipeline\__init__.py:1(<module>)
+        1    0.000    0.000    4.456    4.456 C:\Users\molin\Documents\7 SEMESTRE\ING Datos\Programas ING DATOS\Trusted Data Lab\src\pipeline\limpieza.py:1(<module>)
+9712/8582    0.017    0.000    3.902    0.000 <frozen importlib._bootstrap>:1390(_handle_fromlist)
+        1    0.000    0.000    2.992    2.992 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\__init__.py:1(<module>)
+        1    0.000    0.000    2.979    2.979 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\base.py:1(<module>)
+        1    0.000    0.000    2.962    2.962 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\__init__.py:1(<module>)
+        1    0.000    0.000    2.927    2.927 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\_chunking.py:1(<module>)
+        1    0.000    0.000    2.925    2.925 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\_param_validation.py:1(<module>)
+     1924    0.039    0.000    2.894    0.002 <frozen importlib._bootstrap_external>:1066(get_code)
+        1    0.000    0.000    2.444    2.444 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:1(<module>)
+        1    0.319    0.319    2.432    2.432 C:\Users\molin\Documents\7 SEMESTRE\ING Datos\Programas ING DATOS\Trusted Data Lab\src\pipeline\integracion.py:226(integrar_datos_bronce)
+        1    0.000    0.000    2.134    2.134 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\_array_api.py:1(<module>)
+     1924    0.019    0.000    2.128    0.001 <frozen importlib._bootstrap_external>:1187(get_data)
+     1927    1.888    0.001    1.888    0.001 {built-in method _io.open_code}
+       18    0.001    0.000    1.869    0.104 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\generic.py:3783(to_csv)
+       18    0.000    0.000    1.867    0.104 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\formats\format.py:976(to_csv)
+       18    0.000    0.000    1.861    0.103 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\formats\csvs.py:246(save)
+       18    0.000    0.000    1.831    0.102 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\formats\csvs.py:274(_save)
+       18    0.026    0.001    1.830    0.102 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\formats\csvs.py:307(_save_body)
+       38    1.562    0.041    1.804    0.047 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\formats\csvs.py:317(_save_chunk)
+        1    0.056    0.056    1.791    1.791 C:\Users\molin\Documents\7 SEMESTRE\ING Datos\Programas ING DATOS\Trusted Data Lab\src\pipeline\linaje.py:186(construir_linaje_completo)
+        1    0.000    0.000    1.757    1.757 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\fixes.py:1(<module>)
+        1    0.001    0.001    1.652    1.652 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\scipy\stats\__init__.py:1(<module>)
+        1    0.008    0.008    1.615    1.615 C:\Users\molin\Documents\7 SEMESTRE\ING Datos\Programas ING DATOS\Trusted Data Lab\src\denue\plata_geo.py:460(construir_plata_geoespacial)
+
+
+
+=== TOP 25 FUNCIONES POR TOTTIME ===
+         15096898 function calls (14884713 primitive calls) in 26.229 seconds
+
+   Ordered by: internal time
+   List reduced from 13527 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     53/2    3.780    0.071   10.606    5.303 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\backends\backend_agg.py:251(get_text_width_height_descent)
+     1927    1.888    0.001    1.888    0.001 {built-in method _io.open_code}
+       38    1.562    0.041    1.804    0.047 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\formats\csvs.py:317(_save_chunk)
+       34    0.765    0.023    0.765    0.023 {method 'encode' of 'ImagingEncoder' objects}
+     8181    0.717    0.000    0.718    0.000 {built-in method nt.stat}
+   1111/2    0.689    0.001   10.607    5.303 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\text.py:416(_get_layout)
+        2    0.407    0.204    0.472    0.236 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\io\parsers\c_parser_wrapper.py:203(read)
+     1924    0.348    0.000    0.348    0.000 {built-in method marshal.loads}
+        1    0.331    0.331    0.878    0.878 C:\Users\molin\Documents\7 SEMESTRE\ING Datos\Programas ING DATOS\Trusted Data Lab\src\pipeline\linaje.py:559(_cargar_indice_crudo_bronce)
+        1    0.319    0.319    2.432    2.432 C:\Users\molin\Documents\7 SEMESTRE\ING Datos\Programas ING DATOS\Trusted Data Lab\src\pipeline\integracion.py:226(integrar_datos_bronce)
+      786    0.259    0.000    0.384    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\backends\backend_agg.py:95(draw_path)
+1300016/1294817    0.249    0.000    0.331    0.000 {built-in method builtins.isinstance}
+      926    0.236    0.000    0.260    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\string_arrow.py:195(_from_sequence)
+  1114886    0.234    0.000    0.235    0.000 {method 'get' of 'dict' objects}
+     3840    0.227    0.000    0.286    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pandas\core\arrays\arrow\array.py:1700(to_numpy)
+       20    0.225    0.011    0.225    0.011 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\pyarrow\parquet\core.py:1200(write_table)
+      703    0.190    0.000    0.205    0.000 {built-in method _io.open}
+     3012    0.187    0.000    0.385    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:1455(check_random_state)
+     1924    0.180    0.000    0.535    0.000 <frozen importlib._bootstrap_external>:755(_compile_bytecode)
+     1940    0.180    0.000    0.180    0.000 {method 'read' of '_io.BufferedReader' objects}
+    94376    0.178    0.000    0.178    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py:205(iterencode)
+     1827    0.177    0.000    0.181    0.000 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\_ufunc_config.py:496(inner)
+      250    0.176    0.001    0.177    0.001 {built-in method _imp.create_dynamic}
+        1    0.170    0.170    0.170    0.170 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\shapely\predicates.py:991(within)
+       98    0.165    0.002    0.183    0.002 C:\Users\molin\AppData\Local\Programs\Python\Python312\Lib\site-packages\matplotlib\collections.py:360(draw)
+
+

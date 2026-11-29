@@ -386,20 +386,36 @@ def cargar_marco_geoestadistico(
     return gdf, ruta_mg
 
 
-def leer_capturas_denue_bronce(
+COLUMNAS_LECTURA_DENUE = {
+    "id",
+    "codigo_act",
+    "per_ocu",
+    "cve_ent",
+    "cve_mun",
+    "municipio",
+    "cve_loc",
+    "localidad",
+    "ageb",
+    "latitud",
+    "longitud",
+    "fecha_alta",
+}
+
+
+def leer_capturas_denue_bronce_df(
     bronze_denue_dir: Path = BASE_DIR / "datos" / "bronce" / "denue",
-) -> Tuple[List[Dict[str, Any]], List[Path]]:
+) -> Tuple[pd.DataFrame, List[Path]]:
     """
-    Lee todos los archivos ZIP crudos de DENUE en datos/bronce/denue/ junto con
-    sus metadatos de fecha de ingesta UTC.
+    Lee todos los archivos ZIP crudos de DENUE en datos/bronce/denue/ cargando
+    únicamente las columnas analíticas/geográficas requeridas (usecols),
+    evitando asignar en memoria los 29 campos personales descartados.
     """
     zips = sorted(bronze_denue_dir.glob("denue_colima_raw_*.zip"))
     if not zips:
         raise FileNotFoundError(f"No se encontraron archivos ZIP crudos del DENUE en {bronze_denue_dir}")
 
-    registros: List[Dict[str, Any]] = []
+    frames: List[pd.DataFrame] = []
     for zpath in zips:
-        # Buscar archivo de metadatos compañero
         ts_suffix = zpath.stem.replace("denue_colima_raw_", "")
         meta_path = bronze_denue_dir / f"denue_colima_metadata_{ts_suffix}.json"
         if meta_path.exists():
@@ -419,13 +435,26 @@ def leer_capturas_denue_bronce(
             except UnicodeDecodeError:
                 texto = raw_bytes.decode("latin-1")
 
-        df_raw = pd.read_csv(io.StringIO(texto), dtype=str, low_memory=False)
+        df_raw = pd.read_csv(
+            io.StringIO(texto),
+            usecols=lambda c: c in COLUMNAS_LECTURA_DENUE,
+            dtype=str,
+            low_memory=False,
+        )
         df_raw["__archivo_origen"] = zpath.name
         df_raw["__fecha_captura_utc"] = fecha_ingesta
-        registros.extend(df_raw.to_dict(orient="records"))
+        frames.append(df_raw)
         logger.info("Leídos %d registros crudos desde %s (ingesta %s).", len(df_raw), zpath.name, fecha_ingesta)
 
-    return registros, zips
+    return pd.concat(frames, ignore_index=True), zips
+
+
+def leer_capturas_denue_bronce(
+    bronze_denue_dir: Path = BASE_DIR / "datos" / "bronce" / "denue",
+) -> Tuple[List[Dict[str, Any]], List[Path]]:
+    """Compatibilidad retroactiva: devuelve lista de diccionarios desde leer_capturas_denue_bronce_df."""
+    df_all, zips = leer_capturas_denue_bronce_df(bronze_denue_dir=bronze_denue_dir)
+    return df_all.to_dict(orient="records"), zips
 
 
 def construir_plata_geoespacial(
@@ -435,9 +464,9 @@ def construir_plata_geoespacial(
     cuarentena_dir: Path = BASE_DIR / "datos" / "cuarentena",
 ) -> Tuple[gpd.GeoDataFrame, gpd.GeoDataFrame, pd.DataFrame, Dict[str, Any]]:
     """
-    Ejecuta la Fase 3 completa:
+    Ejecuta la Fase 3 completa (versión vectorizada y con lectura selectiva usecols):
     1. Carga Marco Geoestadístico (CRS EPSG:4326 + áreas EPSG:6372).
-    2. Lee todos los registros crudos de DENUE en Bronce.
+    2. Lee los registros crudos de DENUE en Bronce cargando solo columnas permitidas.
     3. Segrega actividades fuera del catálogo SCIAN de estudio a cuarentena (descarte por diseño).
     4. Resuelve capturas históricas repetidas (gana la captura más reciente por id_establecimiento).
     5. Aplica minimización estricta de datos personales.
@@ -449,89 +478,102 @@ def construir_plata_geoespacial(
     cuarentena_dir.mkdir(parents=True, exist_ok=True)
 
     gdf_marco, ruta_mg = cargar_marco_geoestadistico(bronze_mg_dir=bronze_mg_dir, plata_dir=plata_dir)
-    registros_crudos, zips_bronce = leer_capturas_denue_bronce(bronze_denue_dir=bronze_denue_dir)
-    total_entrada = len(registros_crudos)
+    df_crudo, zips_bronce = leer_capturas_denue_bronce_df(bronze_denue_dir=bronze_denue_dir)
+    total_entrada = len(df_crudo)
 
     ahora_utc = datetime.now(timezone.utc).isoformat()
-    cuarentena_diseno: List[Dict[str, Any]] = []
-    candidatos_estudio: List[Dict[str, Any]] = []
 
-    for r in registros_crudos:
-        cod = str(r.get("codigo_act", "")).strip()
-        id_est = str(r.get("id", "")).strip()
-        cve_mun = str(r.get("cve_mun", "")).strip().zfill(3)
-        lat_raw = r.get("latitud")
-        lon_raw = r.get("longitud")
-        arch = str(r.get("__archivo_origen", ""))
-        ts_cap = str(r.get("__fecha_captura_utc", ""))
+    # Normalización vectorizada de columnas base
+    cod_s = df_crudo["codigo_act"].fillna("").str.strip()
+    id_s = df_crudo["id"].fillna("").str.strip()
+    mun_s = df_crudo["cve_mun"].fillna("").str.strip().str.zfill(3)
+    lat_num = pd.to_numeric(df_crudo["latitud"], errors="coerce")
+    lon_num = pd.to_numeric(df_crudo["longitud"], errors="coerce")
 
-        # Descarte por diseño 1: actividad económica fuera del catálogo de estudio
-        if cod not in CATALOGO_SCIAN_ESTUDIO:
-            cuarentena_diseno.append({
-                "id_establecimiento": id_est,
-                "codigo_act": cod,
-                "cve_mun": cve_mun,
-                "latitud": pd.to_numeric(lat_raw, errors="coerce"),
-                "longitud": pd.to_numeric(lon_raw, errors="coerce"),
-                "regla_violada": "scian_fuera_de_alcance",
-                "motivo_texto": (
-                    f"Descarte por diseño: código SCIAN '{cod}' fuera de las 15 clases oficiales "
-                    f"del estudio (escuelas básicas 6111xx, abarrotes 461110, dulces 461160, helados/paletas 461170)."
-                ),
-                "fecha_hora_validacion": ahora_utc,
-                "archivo_captura_origen": arch,
-                "fase_deteccion": "Fase 3: Filtro de Alcance SCIAN (Diseño)",
-            })
-            continue
+    mask_en_alcance = cod_s.isin(CATALOGO_SCIAN_ESTUDIO)
+    mask_fuera = ~mask_en_alcance
 
-        info_scian = CATALOGO_SCIAN_ESTUDIO[cod]
-        # Minimización estricta: solo conservar columnas analíticas/geográficas permitidas
-        candidatos_estudio.append({
-            "id_establecimiento": id_est,
-            "codigo_act": cod,
-            "nombre_act": info_scian["nombre_literal"],
-            "categoria": info_scian["categoria"],
-            "estrato_personal": str(r.get("per_ocu", "")).strip() or None,
-            "cve_ent": str(r.get("cve_ent", ENTIDAD_COLIMA)).strip().zfill(2),
-            "cve_mun": cve_mun,
-            "municipio": MUNICIPIOS_COLIMA.get(cve_mun, str(r.get("municipio", "")).strip()),
-            "cve_loc": str(r.get("cve_loc", "")).strip().zfill(4),
-            "localidad": str(r.get("localidad", "")).strip(),
-            "ageb": str(r.get("ageb", "")).strip(),
-            "latitud": lat_raw,
-            "longitud": lon_raw,
-            "fecha_alta": str(r.get("fecha_alta", "")).strip(),
-            "fecha_captura_utc": ts_cap,
-            "archivo_origen": arch,
-        })
+    # Descarte por diseño 1 (vectorizado): actividad económica fuera del catálogo de estudio
+    cod_fuera = cod_s[mask_fuera]
+    df_cuar_scian = pd.DataFrame({
+        "id_establecimiento": id_s[mask_fuera].to_numpy(),
+        "codigo_act": cod_fuera.to_numpy(),
+        "cve_mun": mun_s[mask_fuera].to_numpy(),
+        "latitud": lat_num[mask_fuera].to_numpy(),
+        "longitud": lon_num[mask_fuera].to_numpy(),
+        "regla_violada": "scian_fuera_de_alcance",
+        "motivo_texto": (
+            "Descarte por diseño: código SCIAN '"
+            + cod_fuera
+            + "' fuera de las 15 clases oficiales del estudio "
+            "(escuelas básicas 6111xx, abarrotes 461110, dulces 461160, helados/paletas 461170)."
+        ).to_numpy(),
+        "fecha_hora_validacion": ahora_utc,
+        "archivo_captura_origen": df_crudo.loc[mask_fuera, "__archivo_origen"].to_numpy(),
+        "fase_deteccion": "Fase 3: Filtro de Alcance SCIAN (Diseño)",
+    })
+
+    # Minimización estricta y construcción vectorizada de candidatos de estudio
+    df_est = df_crudo.loc[mask_en_alcance].copy()
+    cod_est = cod_s[mask_en_alcance]
+    mun_est = mun_s[mask_en_alcance]
+    mapa_nombre_act = {k: v["nombre_literal"] for k, v in CATALOGO_SCIAN_ESTUDIO.items()}
+    mapa_cat = {k: v["categoria"] for k, v in CATALOGO_SCIAN_ESTUDIO.items()}
+
+    per_ocu_clean = df_est["per_ocu"].fillna("").str.strip()
+    per_ocu_clean = per_ocu_clean.where(per_ocu_clean != "", None)
+    mun_fallback = df_est["municipio"].fillna("").str.strip() if "municipio" in df_est.columns else pd.Series("", index=df_est.index)
+
+    df_cand = pd.DataFrame({
+        "id_establecimiento": id_s[mask_en_alcance].to_numpy(),
+        "codigo_act": cod_est.to_numpy(),
+        "nombre_act": cod_est.map(mapa_nombre_act).to_numpy(),
+        "categoria": cod_est.map(mapa_cat).to_numpy(),
+        "estrato_personal": per_ocu_clean.to_numpy(),
+        "cve_ent": df_est["cve_ent"].fillna(ENTIDAD_COLIMA).str.strip().str.zfill(2).to_numpy(),
+        "cve_mun": mun_est.to_numpy(),
+        "municipio": mun_est.map(MUNICIPIOS_COLIMA).fillna(mun_fallback).to_numpy(),
+        "cve_loc": df_est["cve_loc"].fillna("").str.strip().str.zfill(4).to_numpy(),
+        "localidad": df_est["localidad"].fillna("").str.strip().to_numpy(),
+        "ageb": df_est["ageb"].fillna("").str.strip().to_numpy(),
+        "latitud": df_est["latitud"].to_numpy(),
+        "longitud": df_est["longitud"].to_numpy(),
+        "fecha_alta": df_est["fecha_alta"].fillna("").str.strip().to_numpy(),
+        "fecha_captura_utc": df_est["__fecha_captura_utc"].to_numpy(),
+        "archivo_origen": df_est["__archivo_origen"].to_numpy(),
+    })
 
     # Descarte por diseño 2: deduplicación entre capturas históricas (gana la más reciente)
-    candidatos_estudio.sort(
-        key=lambda x: (x["id_establecimiento"], x["fecha_captura_utc"]),
-        reverse=True,
-    )
-    vistos = set()
-    candidatos_unicos: List[Dict[str, Any]] = []
-    for rec in candidatos_estudio:
-        eid = rec["id_establecimiento"]
-        if eid in vistos:
-            cuarentena_diseno.append({
-                "id_establecimiento": eid,
-                "codigo_act": rec["codigo_act"],
-                "cve_mun": rec["cve_mun"],
-                "latitud": pd.to_numeric(rec["latitud"], errors="coerce"),
-                "longitud": pd.to_numeric(rec["longitud"], errors="coerce"),
-                "regla_violada": "duplicado_captura_anterior",
-                "motivo_texto": f"Duplicado de captura histórica anterior para establecimiento {eid}; prevalece captura más reciente.",
-                "fecha_hora_validacion": ahora_utc,
-                "archivo_captura_origen": rec["archivo_origen"],
-                "fase_deteccion": "Fase 3: Resolución de Capturas DENUE",
-            })
-        else:
-            vistos.add(eid)
-            candidatos_unicos.append(rec)
+    df_cand = df_cand.sort_values(
+        ["id_establecimiento", "fecha_captura_utc"],
+        ascending=[False, False],
+        kind="mergesort",
+    ).reset_index(drop=True)
+    mask_dup = df_cand.duplicated(subset=["id_establecimiento"], keep="first")
 
-    df_candidatos = pd.DataFrame(candidatos_unicos)
+    if mask_dup.any():
+        df_dups = df_cand.loc[mask_dup]
+        df_cuar_dup = pd.DataFrame({
+            "id_establecimiento": df_dups["id_establecimiento"].to_numpy(),
+            "codigo_act": df_dups["codigo_act"].to_numpy(),
+            "cve_mun": df_dups["cve_mun"].to_numpy(),
+            "latitud": pd.to_numeric(df_dups["latitud"], errors="coerce").to_numpy(),
+            "longitud": pd.to_numeric(df_dups["longitud"], errors="coerce").to_numpy(),
+            "regla_violada": "duplicado_captura_anterior",
+            "motivo_texto": (
+                "Duplicado de captura histórica anterior para establecimiento "
+                + df_dups["id_establecimiento"]
+                + "; prevalece captura más reciente."
+            ).to_numpy(),
+            "fecha_hora_validacion": ahora_utc,
+            "archivo_captura_origen": df_dups["archivo_origen"].to_numpy(),
+            "fase_deteccion": "Fase 3: Resolución de Capturas DENUE",
+        })
+        df_cuarentena_diseno = pd.concat([df_cuar_scian, df_cuar_dup], ignore_index=True)
+    else:
+        df_cuarentena_diseno = df_cuar_scian
+
+    df_candidatos = df_cand.loc[~mask_dup].reset_index(drop=True)
 
     # Verificar que ningún campo personal prohibido sobrevivió
     cols_prohibidas_presentes = set(df_candidatos.columns) & set(CAMPOS_PERSONALES_Y_NO_ANALITICOS_DESCARTADOS.keys())
@@ -542,21 +584,6 @@ def construir_plata_geoespacial(
     puerta_geo = PuertaCalidadGeo(cuarentena_dir=cuarentena_dir)
     gdf_plata, df_cuarentena_calidad = puerta_geo.validar_y_segregar(df_candidatos, gdf_marco=gdf_marco)
 
-    df_cuarentena_diseno = pd.DataFrame(
-        cuarentena_diseno,
-        columns=[
-            "id_establecimiento",
-            "codigo_act",
-            "cve_mun",
-            "latitud",
-            "longitud",
-            "regla_violada",
-            "motivo_texto",
-            "fecha_hora_validacion",
-            "archivo_captura_origen",
-            "fase_deteccion",
-        ],
-    )
     df_cuarentena_denue = pd.concat([df_cuarentena_diseno, df_cuarentena_calidad], ignore_index=True)
 
     # Conciliación estricta obligatoria

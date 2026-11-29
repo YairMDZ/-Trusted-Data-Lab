@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "Si utilizas este conjunto de datos, por favor cítalo como se indica a continuación."
+type: dataset
+title: "Trusted Data Lab: Dataset Curado de Precios al Consumidor (INPC), Tipo de Cambio FIX y Densidad Comercial Escolar en Colima"
+version: "1.0.1"
+date-released: "2026-11-29"
+authors:
+  - family-names: "Molina Díaz"
+    given-names: "Yair Alejandro"
+    affiliation: "Tecnológico Nacional de México — Instituto Tecnológico de Colima"
+license: "CC-BY-4.0"
+keywords:
+  - "INPC"
+  - "DENUE"
+  - "Banxico SIE"
+  - "Colima"
+  - "comercio minorista"
+  - "series de tiempo"
+  - "ingeniería de datos"
+  - "linaje de datos"
+abstract: >-
+  Conjunto de datos agregados (capa Oro) que integra series mensuales del Índice
+  Nacional de Precios al Consumidor del INEGI (índice general, Mercancías, Servicios
+  y Agropecuarios), el subíndice subyacente (SP74625) y el tipo de cambio FIX
+  (SF43718) del Sistema de Información Económica (SIE) del Banco de México, y tablas
+  de densidad comercial y escolar de Colima por municipio, localidad y AGEB,
+  construidas con el DENUE y el Marco Geoestadístico del INEGI. Incluye banderas de
+  calidad y trazabilidad de linaje con hashes SHA-256, y no contiene datos personales
+  ni ubicaciones de establecimientos individuales. Fuentes: INEGI
+  (https://www.inegi.org.mx), conforme a sus Términos de Libre Uso; Banco de México,
+  Sistema de Información Económica (SIE), https://www.banxico.org.mx. Los datos están
+  modificados respecto a las fuentes, pueden diferir de la información definitiva y
+  los índices son de cobertura nacional y de precios al consumidor. El Banco de
+  México no responde por su uso.

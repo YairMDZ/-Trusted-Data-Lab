@@ -1,0 +1,62 @@
+================================================================================
+LICENCIA DE LOS DATOS — TRUSTED DATA LAB (v1.0.1)
+================================================================================
+
+Las tablas de este registro (Capa Oro agregada, sin datos personales ni
+ubicaciones de establecimientos individuales) se publican bajo la licencia
+Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Atribución sugerida: Molina Díaz, Y. A. (2026). Trusted Data Lab: Dataset
+Curado de Precios al Consumidor (INPC), Tipo de Cambio FIX y Densidad Comercial
+Escolar en Colima [Dataset]. Zenodo. La referencia completa con DOI está en
+CITATION.cff y en la página de este registro.
+
+El código del observatorio no se distribuye en este paquete.
+
+
+TÉRMINOS DE LAS FUENTES ORIGINALES
+--------------------------------------------------------------------------------
+Los datos se consultaron en noviembre de 2026 (fechas de captura en README.md).
+
+(A) INEGI — [VERIFICADO (CON ENLACE)]
+    Documento oficial: "Términos de Libre Uso de la Información del INEGI"
+    (Acuerdo de la Junta de Gobierno publicado en el Diario Oficial de la
+    Federación el 27 de noviembre de 2014).
+    Enlace oficial: https://www.inegi.org.mx/inegi/terminos.html
+    Alcance verificado: permite copiar, publicar, distribuir, transmitir,
+    adaptar y explotar comercialmente la información del INEGI, con las
+    obligaciones de (1) citar al INEGI como fuente y la fecha de
+    consulta/edición, y (2) no sugerir patrocinio o respaldo oficial del
+    Instituto. Estos términos siguen aplicando a los datos de origen.
+
+(B) BANCO DE MÉXICO — [VERIFICADO (CON ENLACE)]
+    Documento oficial: Salvedad y políticas de uso del sitio de Banco de México.
+    Enlace oficial: https://www.banxico.org.mx/footer-es/salvedad-politicas-uso-banco-.html
+    Alcance verificado: autoriza de manera general la reproducción o el uso de
+    la información de su sitio, condicionada a mencionar la fuente y la
+    dirección de Internet del Banco de México; el Banco no asume
+    responsabilidad por discrepancias ni por el uso de terceros.
+    Aclaraciones:
+      1. Dicha página no menciona la API del SIE de forma explícita; su
+         aplicabilidad al consumo mediante esa API es una interpretación y no
+         una confirmación expresa del Banco de México.
+      2. Fuente de la serie SP74625 (INPC subyacente): distribuida por el
+         Sistema de Información Económica (SIE) del Banco de México. Según el
+         aviso que acompaña a las series de precios del SIE, el INEGI tiene la
+         facultad exclusiva de elaborar y publicar los índices nacionales de
+         precios y la última información publicada por el Banco de México
+         corresponde a junio de 2011; los datos posteriores provienen del
+         INEGI. Por ello se atribuyen ambas instituciones y aplican los
+         Términos de Libre Uso del INEGI y la autorización general de uso de
+         información del Banco de México.
+      3. Atribución: "Fuente: Banco de México, Sistema de Información
+         Económica (SIE), https://www.banxico.org.mx"
+      4. Aviso: los datos de este paquete están modificados (estandarizados,
+         agregados y transformados), pueden diferir de la información
+         definitiva publicada por el Banco de México y el Banco no responde por
+         discrepancias ni por el uso de terceros.
+
+(C) SIN RESPALDO OFICIAL
+    Este conjunto de datos es un trabajo derivado y modificado. No está
+    patrocinado ni respaldado por el INEGI ni por el Banco de México.

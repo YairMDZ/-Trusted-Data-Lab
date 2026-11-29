@@ -13,3 +13,12 @@ D18,2026-11-20,Documentacion E2,Revision de entrega E2,Documentacion,"Se afirmab
 D19,2026-11-20,Diseno,Fase 4 Oro,Datos,"Los poligonos oficiales de Manzanillo y Tecoman incluyen el Archipielago de Revillagigedo; se calcularon por separado el area oficial y la continental (estimado)",10
 D20,2026-11-20,Desarrollo,Pruebas,Codigo,"El CRS del GeoParquet venia serializado de otra forma en tests; se corrigio validando gdf.crs.to_epsg() == 4326 (estimado)",5
 D21,2026-11-20,Desarrollo,Fase 4 Oro,Diseno,"Se encimaban las etiquetas de Minatitlan y Villa de Alvarez en el primer mapa coropletico (estimado)",3
+D22,2026-11-26,Documentacion E3,Revision de reporte E3,Documentacion,"Se describia como 'reduccion de errores' cuando los errores en corrida normal eran 0 antes y 0 despues; se reemplazo por escenarios de falla manejados 3/6 a 6/6 (estimado)",3
+D23,2026-11-26,Desarrollo E1,Escenarios de falla E3,Codigo,"El pipeline se caia con la carpeta de Bronce vacia sin mensaje claro; se agrego manejo explicito (estimado)",8
+D24,2026-11-26,Desarrollo E1,Escenarios de falla E3,Codigo,"Un JSON corrupto en Bronce detenia el procesamiento sin control; ahora se envia a cuarentena con un error claro (estimado)",8
+D25,2026-11-26,Desarrollo E1,Escenarios de falla E3,Codigo,"La puerta de calidad daba un falso positivo cuando faltaban columnas obligatorias; ahora lanza un error explicito (estimado)",8
+D26,2026-11-26,Desarrollo E3,Revision de reporte E3,Diseno,"El cache de hashes usaba la clave (ruta, tamano) y podia reutilizar el hash de un archivo modificado con el mismo tamano; se agrego mtime_ns (estimado)",8
+D27,2026-11-26,Desarrollo E3,Revision de reporte E3,Codigo,"El benchmark de memoria usaba psutil.peak_wset, exclusivo de Windows; se hizo portable a Linux y macOS (estimado)",8
+D28,2026-11-26,Desarrollo E3,Revision de reporte E3,Codigo,"La prueba de margen de rendimiento podia fallar por ruido en CI; se omite en CI y usa margenes amplios (estimado)",6
+D29,2026-11-26,Desarrollo E2,Linea base E3,Codigo,"Cuellos de botella detectados con cProfile: doble ejecucion de verificar_muestra_linaje (24.16 s) y 106,676 llamadas a iterrows (17.98 s); se elimino la doble auditoria y se vectorizo (estimado)",25
+D30,2026-11-26,Desarrollo E3,Ejecucion linea base,Codigo,"El arnes de medicion fallo en las primeras corridas por el hash de la columna binaria geometry (WKB) y la ruta relativa del archivo cProfile; se corrigieron (estimado)",10

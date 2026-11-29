@@ -1,0 +1,32 @@
+[
+  {
+    "escenario": "JSON corrupto en Bronce",
+    "comportamiento": "Se cae",
+    "detalle": "ValueError: Ningún archivo JSON en 'C:\\Users\\molin\\AppData\\Local\\Temp\\tmp4ywk097e' produjo registros válidos (1 descartados/corruptos registrados en cuarentena)."
+  },
+  {
+    "escenario": "Archivo de Bronce faltante",
+    "comportamiento": "Se cae",
+    "detalle": "FileNotFoundError: No se encontraron archivos JSON de capa Bronce en 'C:\\Users\\molin\\AppData\\Local\\Temp\\tmp61mexf91'. Verifique la ruta o ejecute el extractor antes del pipeline."
+  },
+  {
+    "escenario": "Columna ausente en Puerta de Calidad",
+    "comportamiento": "Se cae",
+    "detalle": "ValueError: Columnas obligatorias ausentes en Puerta de Calidad: ['archivo_origen', 'fecha_captura_utc', 'fuente', 'nombre_literal', 'unidad_literal', 'valor']"
+  },
+  {
+    "escenario": "Token ausente (sonda DENUE)",
+    "comportamiento": "Continúa (omite sonda con estado explícito)",
+    "detalle": "estado=omitida_sin_token"
+  },
+  {
+    "escenario": "Timeout simulado en API/Descarga",
+    "comportamiento": "Se cae (RuntimeError controlado sin reintentos agresivos)",
+    "detalle": "RuntimeError: Error de red al descargar DENUE Colima: Simulated timeout"
+  },
+  {
+    "escenario": "Valor no numérico inesperado (ERR_999)",
+    "comportamiento": "Envía a cuarentena",
+    "detalle": "Plata=1, Cuarentena=1, reglas=['error_conversion_numerica']"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "escenario": "JSON corrupto en Bronce",
+    "comportamiento": "Se cae",
+    "detalle": "KeyError: 'fecha'"
+  },
+  {
+    "escenario": "Archivo de Bronce faltante",
+    "comportamiento": "Se cae",
+    "detalle": "KeyError: 'fecha'"
+  },
+  {
+    "escenario": "Columna ausente en Puerta de Calidad",
+    "comportamiento": "Continúa",
+    "detalle": "OK=1, Cuarentena=0"
+  },
+  {
+    "escenario": "Token ausente (sonda DENUE)",
+    "comportamiento": "Continúa (omite sonda con estado explícito)",
+    "detalle": "estado=omitida_sin_token"
+  },
+  {
+    "escenario": "Timeout simulado en API/Descarga",
+    "comportamiento": "Se cae (RuntimeError controlado sin reintentos agresivos)",
+    "detalle": "RuntimeError: Error de red al descargar DENUE Colima: Simulated timeout"
+  },
+  {
+    "escenario": "Valor no numérico inesperado (ERR_999)",
+    "comportamiento": "Envía a cuarentena",
+    "detalle": "Plata=1, Cuarentena=1, reglas=['error_conversion_numerica']"
+  }
+]
