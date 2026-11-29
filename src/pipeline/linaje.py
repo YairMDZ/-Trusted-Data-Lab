@@ -140,6 +140,7 @@ def construir_manifiesto_bronce(
             cache_hashes = {}
 
     filas = []
+    archivos_en_disco = set()
 
     patrones = [
         ("*.json", bronze_dir),
@@ -152,6 +153,7 @@ def construir_manifiesto_bronce(
         for ruta in sorted(carpeta.glob(patron)):
             if "metadata" in ruta.name.lower():
                 continue
+            archivos_en_disco.add(ruta.name)
             try:
                 rel = ruta.relative_to(BASE_DIR).as_posix()
             except ValueError:
@@ -173,6 +175,37 @@ def construir_manifiesto_bronce(
                 "fuente": _clasificar_fuente_archivo(ruta),
                 "tamano_bytes": tam,
                 "mtime_ns": mtime_ns,
+            })
+
+    # Si los ZIP pesados del DENUE no están presentes en disco (p. ej. clon limpio o CI,
+    # donde datos/bronce/denue/*.zip está en .gitignore), preservar sus entradas SHA-256
+    # desde los metadatos acompañantes denue_colima_metadata_*.json.
+    denue_dir = bronze_dir / "denue"
+    if denue_dir.exists():
+        for meta_path in sorted(denue_dir.glob("denue_colima_metadata_*.json")):
+            try:
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            arch_zip = str(meta.get("archivo_datos") or "").strip()
+            sha_meta = str(meta.get("sha256") or "").strip()
+            tam_meta = meta.get("tamano_bytes")
+            if not arch_zip or arch_zip in archivos_en_disco or not sha_meta or tam_meta is None:
+                continue
+            ruta_virt = denue_dir / arch_zip
+            try:
+                rel = ruta_virt.relative_to(BASE_DIR).as_posix()
+            except ValueError:
+                rel = ruta_virt.relative_to(bronze_dir).as_posix()
+            archivos_en_disco.add(arch_zip)
+            filas.append({
+                "archivo": arch_zip,
+                "ruta_relativa": rel,
+                "sha256": sha_meta,
+                "fecha_ingesta": str(meta.get("fecha_ingesta_utc") or _inferir_fecha_ingesta(ruta_virt)),
+                "fuente": "INEGI (DENUE Colima)",
+                "tamano_bytes": int(tam_meta),
+                "mtime_ns": 0,
             })
 
     df_manifiesto = pd.DataFrame(filas).sort_values(["fuente", "archivo"]).reset_index(drop=True)
@@ -708,53 +741,61 @@ def verificar_muestra_linaje(
         })
 
     # 3. Verificar muestra de tablas Oro Geoespaciales (municipios, localidad, ageb)
-    for nombre_geo in [
-        "densidad_comercial_escolar_municipios",
-        "densidad_comercial_escolar_localidad",
-        "densidad_comercial_escolar_ageb",
-    ]:
-        ruta_g = oro_dir / f"{nombre_geo}.parquet"
-        if not ruta_g.exists():
-            continue
-        df_g = pd.read_parquet(ruta_g)
-        for i in rng.sample(range(len(df_g)), min(n_por_tabla, len(df_g))):
-            row = df_g.iloc[i]
-            traza = trazar(row["id_registro"], linaje_dir=linaje_dir)
-            ids_denue = traza["ids_origen"]["denue_ids"]
-            zips = [a["archivo"] for a in traza["archivos_bronce"] if a["archivo"].endswith(".zip")]
-            mapa_zip = indice_bronce["denue"].get(zips[0], {}) if zips else {}
+    # Solo se auditan contra el ZIP crudo si los ZIP del DENUE están presentes en disco;
+    # en clones limpios/CI (donde *.zip está en .gitignore), se omite sin falsos fallos.
+    if not indice_bronce["denue"]:
+        logger.info(
+            "Auditoría profunda DENUE contra ZIP crudo omitida: no hay 'denue_colima_raw_*.zip' en %s.",
+            bronze_dir / "denue",
+        )
+    else:
+        for nombre_geo in [
+            "densidad_comercial_escolar_municipios",
+            "densidad_comercial_escolar_localidad",
+            "densidad_comercial_escolar_ageb",
+        ]:
+            ruta_g = oro_dir / f"{nombre_geo}.parquet"
+            if not ruta_g.exists():
+                continue
+            df_g = pd.read_parquet(ruta_g)
+            for i in rng.sample(range(len(df_g)), min(n_por_tabla, len(df_g))):
+                row = df_g.iloc[i]
+                traza = trazar(row["id_registro"], linaje_dir=linaje_dir)
+                ids_denue = traza["ids_origen"]["denue_ids"]
+                zips = [a["archivo"] for a in traza["archivos_bronce"] if a["archivo"].endswith(".zip")]
+                mapa_zip = indice_bronce["denue"].get(zips[0], {}) if zips else {}
 
-            # Reconstruir conteos desde el ZIP crudo de Bronce
-            c_esc = c_aba = c_dul = c_hel = 0
-            for eid in ids_denue:
-                rec = mapa_zip.get(eid)
-                if not rec:
-                    continue
-                cat = CATALOGO_SCIAN_ESTUDIO.get(rec["codigo_act"], {}).get("categoria")
-                if cat == "escuela_basica":
-                    c_esc += 1
-                elif cat == "abarrotes":
-                    c_aba += 1
-                elif cat == "dulces":
-                    c_dul += 1
-                elif cat == "helados_paletas":
-                    c_hel += 1
+                # Reconstruir conteos desde el ZIP crudo de Bronce
+                c_esc = c_aba = c_dul = c_hel = 0
+                for eid in ids_denue:
+                    rec = mapa_zip.get(eid)
+                    if not rec:
+                        continue
+                    cat = CATALOGO_SCIAN_ESTUDIO.get(rec["codigo_act"], {}).get("categoria")
+                    if cat == "escuela_basica":
+                        c_esc += 1
+                    elif cat == "abarrotes":
+                        c_aba += 1
+                    elif cat == "dulces":
+                        c_dul += 1
+                    elif cat == "helados_paletas":
+                        c_hel += 1
 
-            ok = (
-                c_esc == int(row["n_escuelas_basicas"])
-                and c_aba == int(row["n_abarrotes"])
-                and c_dul == int(row["n_dulces"])
-                and c_hel == int(row["n_helados_paletas"])
-            )
-            resultados.append({
-                "tabla": nombre_geo,
-                "id_registro": row["id_registro"],
-                "coincide": bool(ok),
-                "detalle": (
-                    f"oro=(esc:{row['n_escuelas_basicas']}, aba:{row['n_abarrotes']}, dul:{row['n_dulces']}, hel:{row['n_helados_paletas']}) "
-                    f"vs bronce=(esc:{c_esc}, aba:{c_aba}, dul:{c_dul}, hel:{c_hel})"
-                ),
-            })
+                ok = (
+                    c_esc == int(row["n_escuelas_basicas"])
+                    and c_aba == int(row["n_abarrotes"])
+                    and c_dul == int(row["n_dulces"])
+                    and c_hel == int(row["n_helados_paletas"])
+                )
+                resultados.append({
+                    "tabla": nombre_geo,
+                    "id_registro": row["id_registro"],
+                    "coincide": bool(ok),
+                    "detalle": (
+                        f"oro=(esc:{row['n_escuelas_basicas']}, aba:{row['n_abarrotes']}, dul:{row['n_dulces']}, hel:{row['n_helados_paletas']}) "
+                        f"vs bronce=(esc:{c_esc}, aba:{c_aba}, dul:{c_dul}, hel:{c_hel})"
+                    ),
+                })
 
     total = len(resultados)
     exitosos = sum(1 for r in resultados if r["coincide"])
@@ -807,6 +848,15 @@ def generar_documentacion_linaje(
     filas_tablas = "\n".join(
         f"| `{r['capa']}` | `{r['tabla']}` | {r['n_registros']:,} |"
         for _, r in resumen_tablas.iterrows()
+    )
+
+    lista_arch_ej1 = "\n".join(
+        f"  - `{a['ruta_relativa']}` (SHA-256: `{a['sha256'][:16]}...`, ingesta: `{a['fecha_ingesta']}`)"
+        for a in ej1["archivos_bronce"]
+    )
+    lista_arch_ej3 = "\n".join(
+        f"  - `{a['ruta_relativa']}` (SHA-256: `{a['sha256'][:16]}...`)"
+        for a in ej3["archivos_bronce"]
     )
 
     contenido = f"""# Arquitectura de Linaje y Trazabilidad de Datos (Entrega E2)
@@ -863,8 +913,7 @@ Además, `datos/linaje/tabla_linaje.parquet` almacena la columna `ids_origen_jso
 * **Registros de origen (`n_registros_origen`):** **{ej1['n_registros_origen']}** (5 observaciones mensuales de INPC + {ej1['n_registros_origen'] - 5} cotizaciones diarias hábiles de `SF43718` en septiembre de 2026)
 * **Rango de fechas de origen:** `{ej1['fecha_min_origen']}` a `{ej1['fecha_max_origen']}`
 * **Archivos crudos en Bronce:**
-  - `{ej1['archivos_bronce'][0]['ruta_relativa']}` (SHA-256: `{ej1['archivos_bronce'][0]['sha256'][:16]}...`, ingesta: `{ej1['archivos_bronce'][0]['fecha_ingesta']}`)
-  - `{ej1['archivos_bronce'][1]['ruta_relativa']}` (SHA-256: `{ej1['archivos_bronce'][1]['sha256'][:16]}...`, ingesta: `{ej1['archivos_bronce'][1]['fecha_ingesta']}`)
+{lista_arch_ej1}
 * **Muestra de `ids_origen` guardados para reconstrucción:** `{ej1['ids_origen'][:8]}` ... ({len(ej1['ids_origen'])} en total)
 
 ### Ejemplo 2 — Fila sectorial en `comparativa_sectores` (E1)
@@ -881,8 +930,7 @@ Además, `datos/linaje/tabla_linaje.parquet` almacena la columna `ids_origen_jso
 * **Registros de origen (`n_registros_origen`):** **{ej3['n_registros_origen']}** ({len(ej3['ids_origen']['denue_ids'])} establecimientos DENUE + 1 polígono oficial `{ej3['ids_origen']['marco_cvegeo']}` del Marco Geoestadístico)
 * **Rango `fecha_alta` DENUE:** `{ej3['fecha_min_origen']}` a `{ej3['fecha_max_origen']}`
 * **Archivos crudos en Bronce:**
-  - `{ej3['archivos_bronce'][0]['ruta_relativa']}` (SHA-256: `{ej3['archivos_bronce'][0]['sha256'][:16]}...`)
-  - `{ej3['archivos_bronce'][1]['ruta_relativa']}` (SHA-256: `{ej3['archivos_bronce'][1]['sha256'][:16]}...`)
+{lista_arch_ej3}
 * **Muestra de `denue_ids` para reconstrucción:** `{ej3['ids_origen']['denue_ids'][:8]}` ... ({len(ej3['ids_origen']['denue_ids'])} IDs en total)
 
 ---
