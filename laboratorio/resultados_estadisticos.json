@@ -1,0 +1,237 @@
+{
+  "series_tiempo": {
+    "serie": "inpc_mercancias (910394)",
+    "ventana_analisis": "2000-01 a 2026-10 (322 meses)",
+    "prueba_out_of_sample": "2025-11 a 2026-10 (12 meses)",
+    "descomposicion": {
+      "seleccion": "multiplicativa",
+      "var_resid_multiplicativa": 4e-06,
+      "var_resid_aditiva": 0.038643
+    },
+    "adf": {
+      "nivel_d0": {
+        "stat": 2.0648,
+        "pvalue": 0.9988
+      },
+      "dif1_d1": {
+        "stat": -2.7078,
+        "pvalue": 0.072698
+      },
+      "dif2_d2": {
+        "stat": -4.9583,
+        "pvalue": 2.7e-05
+      }
+    },
+    "correlacion_cruzada_max": {
+      "lag_meses": -1,
+      "r": -0.1723
+    },
+    "comparativa_modelos": [
+      {
+        "modelo": "Holt-Winters (Aditivo + Estacional Mult.)",
+        "MAE": 0.3151,
+        "RMSE": 0.3728,
+        "MAPE_pct": 0.2087,
+        "AIC": -1169.98
+      },
+      {
+        "modelo": "SARIMA(1,1,1)(1,0,1)[12]",
+        "MAE": 0.3465,
+        "RMSE": 0.4207,
+        "MAPE_pct": 0.2291,
+        "AIC": -255.85
+      },
+      {
+        "modelo": "Holt (Tendencia Lineal)",
+        "MAE": 0.6705,
+        "RMSE": 0.7203,
+        "MAPE_pct": 0.4438,
+        "AIC": -1043.33
+      },
+      {
+        "modelo": "Suavizamiento Exponencial Simple (SES)",
+        "MAE": 2.9938,
+        "RMSE": 3.3416,
+        "MAPE_pct": 1.9727,
+        "AIC": -533.52
+      }
+    ],
+    "modelo_ganador": "Holt-Winters (Aditivo + Estacional Mult.)",
+    "ljung_box": {
+      "lag_6_pvalue": 0.4993,
+      "lag_12_pvalue": 0.1307
+    },
+    "pronostico_6m": [
+      {
+        "fecha": "2026-11",
+        "pronostico": 152.818,
+        "ic95_inf": 152.528,
+        "ic95_sup": 153.109
+      },
+      {
+        "fecha": "2026-12",
+        "pronostico": 153.229,
+        "ic95_inf": 152.818,
+        "ic95_sup": 153.64
+      },
+      {
+        "fecha": "2027-01",
+        "pronostico": 153.968,
+        "ic95_inf": 153.465,
+        "ic95_sup": 154.471
+      },
+      {
+        "fecha": "2027-02",
+        "pronostico": 154.484,
+        "ic95_inf": 153.903,
+        "ic95_sup": 155.065
+      },
+      {
+        "fecha": "2027-03",
+        "pronostico": 154.84,
+        "ic95_inf": 154.19,
+        "ic95_sup": 155.489
+      },
+      {
+        "fecha": "2027-04",
+        "pronostico": 155.263,
+        "ic95_inf": 154.551,
+        "ic95_sup": 155.975
+      }
+    ]
+  },
+  "experimento_factorial": {
+    "diseno_23": {
+      "n_corridas": 16,
+      "replicas": 2,
+      "bloques": 2,
+      "r2_modelo": 0.9971,
+      "shapiro_residuos_p": 0.4339,
+      "anova_pvalues": {
+        "C(bloque)": 0.07004,
+        "C(formato)": 0.0,
+        "C(seleccion)": 8.5e-05,
+        "C(metodo)": 0.0,
+        "C(formato):C(seleccion)": 0.004079,
+        "C(formato):C(metodo)": 0.065253,
+        "C(seleccion):C(metodo)": 0.053066,
+        "C(formato):C(seleccion):C(metodo)": 0.521888
+      },
+      "mejor_combinacion": {
+        "formato": "Parquet",
+        "seleccion": "Selectivas",
+        "metodo": "Vectorizado",
+        "tiempo_ms": 5.8135
+      },
+      "peor_combinacion": {
+        "formato": "CSV",
+        "seleccion": "Todas",
+        "metodo": "Iterativo",
+        "tiempo_ms": 166.23700000000002
+      },
+      "reduccion_optimo_vs_peor_pct": 96.5,
+      "confirmacion_5_corridas_ms": [
+        5.868,
+        5.678,
+        4.789,
+        4.948,
+        5.036
+      ],
+      "confirmacion_mediana_ms": 5.036
+    },
+    "diseno_3x2": {
+      "n_corridas": 12,
+      "anova_pvalues": {
+        "C(formato)": 0.0,
+        "C(metodo)": 6e-06,
+        "C(formato):C(metodo)": 0.842757
+      }
+    },
+    "diseno_24_vs_fraccionado": {
+      "corridas_completo": 16,
+      "corridas_fraccionado": 8,
+      "ahorro_corridas_pct": 50.0,
+      "generador": "D = A*B*C",
+      "resolucion": "IV",
+      "alias_principales": [
+        "I = ABCD",
+        "A = BCD",
+        "B = ACD",
+        "C = ABD",
+        "D = ABC",
+        "AB = CD",
+        "AC = BD",
+        "AD = BC"
+      ]
+    }
+  },
+  "multivariado": {
+    "n_observaciones": 419,
+    "variables": [
+      "var_inpc_general",
+      "var_mercancias",
+      "var_servicios",
+      "var_agropecuarios",
+      "var_tc_fix"
+    ],
+    "grupos_regimen": {
+      "2_Estabilidad_2003_2014": 144,
+      "3_Reciente_2015_2026": 142,
+      "1_Transicion_1991_2002": 133
+    },
+    "mardia": {
+      "asimetria_b1p": 55.6029,
+      "p_asimetria": 0.0,
+      "curtosis_b2p": 141.3435,
+      "p_curtosis": 0.0
+    },
+    "puerta_3_decision": "Se rechaza normalidad multivariada (colas pesadas por crisis 1995 y COVID-19); en cumplimiento de la Puerta de Calidad 3 se reporta Traza de Pillai (robusta) y prueba no paramétrica Kruskal-Wallis.",
+    "pca": {
+      "varianza_explicada_pct": [
+        59.95,
+        19.29,
+        16.3,
+        3.12,
+        1.34
+      ],
+      "varianza_acumulada_pct": [
+        59.95,
+        79.25,
+        95.55,
+        98.66,
+        100.0
+      ],
+      "nombre_pc1": "Índice de Presión Inflacionaria Generalizada (INPC, Mercancías y Servicios)",
+      "nombre_pc2": "Factor de Choque Cambiario vs. Volatilidad Agropecuaria",
+      "cargas_pc1_pc2": {
+        "PC1": {
+          "var_inpc_general": 0.5632,
+          "var_mercancias": 0.5339,
+          "var_servicios": 0.5292,
+          "var_agropecuarios": 0.3163,
+          "var_tc_fix": 0.1328
+        },
+        "PC2": {
+          "var_inpc_general": -0.0608,
+          "var_mercancias": -0.0657,
+          "var_servicios": -0.0666,
+          "var_agropecuarios": -0.085,
+          "var_tc_fix": 0.9901
+        }
+      }
+    },
+    "manova": {
+      "wilks_lambda": 0.5504,
+      "wilks_pvalue": 0.0,
+      "pillai_trace": 0.451,
+      "pillai_pvalue": 0.0,
+      "kruskal_wallis_pvalues": {
+        "var_inpc_general": 0.0,
+        "var_mercancias": 0.0,
+        "var_servicios": 0.0,
+        "var_agropecuarios": 0.004627,
+        "var_tc_fix": 0.123929
+      }
+    }
+  }
+}

@@ -39,9 +39,13 @@ jobs:
         run: |
           python src/pipeline/run.py
 
-      - name: Ejecutar Batería de Pruebas Unitarias (E1 + Geoespacial + Linaje)
+      - name: Ejecutar Linter de Calidad (Puerta 2 - ruff)
         run: |
-          pytest -v tests/
+          ruff check src/ tests/ laboratorio/ --select E9,F63,F7,F82
+
+      - name: Ejecutar Batería de Pruebas Unitarias y Cobertura (E1 + Geoespacial + Linaje + Lab)
+        run: |
+          pytest --cov=src/pipeline --cov=laboratorio --cov-report=term-missing -v tests/
 
       - name: Commit y Push de Capas Plata, Oro, Cuarentena y Linaje
         run: |
