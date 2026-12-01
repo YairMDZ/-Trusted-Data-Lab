@@ -1,6 +1,6 @@
 # Reporte de Control de Calidad de Datos (Entrega E1)
 
-**Fecha de Auditoría:** 2026-11-29 19:34:49 UTC  
+**Fecha de Auditoría:** 2026-12-01 03:39:46 UTC  
 **Proyecto:** Observatorio de Datos - Puestos Escolares de Colima  
 **Motor de Validación:** Pandera (Lazy Evaluation) & Pipeline Estadístico  
 
@@ -12,9 +12,9 @@ Para garantizar que ningún registro sea eliminado en silencio, el pipeline audi
 
 | Métrica | Conteo de Filas | Porcentaje | Destino / Estado |
 | :--- | :---: | :---: | :--- |
-| **Total de Registros Crudos de Entrada** | **104,653** | **100.00%** | Ingesta desde `datos/bronce/` |
-| **Registros Aprobados en Capa Plata** | **11,650** | **11.13%** | Destino `datos/plata/` |
-| **Registros Rechazados en Cuarentena** | **93,003** | **88.87%** | Destino `datos/cuarentena/` |
+| **Total de Registros Crudos de Entrada** | **116,464** | **100.00%** | Ingesta desde `datos/bronce/` |
+| **Registros Aprobados en Capa Plata** | **11,655** | **10.01%** | Destino `datos/plata/` |
+| **Registros Rechazados en Cuarentena** | **104,809** | **89.99%** | Destino `datos/cuarentena/` |
 | **Discrepancia Contable** | **0** | **0.00%** | Conciliación exacta $\checkmark$ |
 
 $$\text{Total Entrada } (69,249) = \text{Plata } (11,635) + \text{Cuarentena } (57,614)$$
@@ -65,7 +65,7 @@ Evaluación estricta de tipos de datos, valores numéricos positivos, rangos pla
 | `910394` | Mercancías | INEGI | 538 | 0 | 0 | 1982-01-01 | 2026-10-01 |
 | `910395` | Servicios | INEGI | 538 | 0 | 0 | 1982-01-01 | 2026-10-01 |
 | `910397` | Agropecuarios | INEGI | 538 | 0 | 0 | 1982-01-01 | 2026-10-01 |
-| `SF43718` | Tipo de cambio FIX | Banxico | 8,804 | 0 | 0 | 1991-11-12 | 2026-11-23 |
+| `SF43718` | Tipo de cambio FIX | Banxico | 8,809 | 0 | 0 | 1991-11-12 | 2026-11-30 |
 | `SP74625` | Subíndice subyacente del INPC | Banxico | 538 | 0 | 0 | 1982-01-01 | 2026-10-01 |
 
 ---
@@ -80,7 +80,7 @@ Los niveles de precios no son estacionarios; por tanto, los atípicos se calcula
 | `910394` | Mercancías | 85 | 109 | 17 | **Conservar** (Eventos macroeconómicos reales documentados) |
 | `910395` | Servicios | 60 | 130 | 17 | **Conservar** (Eventos macroeconómicos reales documentados) |
 | `910397` | Agropecuarios | 23 | 22 | 17 | **Conservar** (Eventos macroeconómicos reales documentados) |
-| `SF43718` | Tipo de cambio FIX | 556 | 421 | 265 | **Conservar** (Eventos macroeconómicos reales documentados) |
+| `SF43718` | Tipo de cambio FIX | 557 | 422 | 265 | **Conservar** (Eventos macroeconómicos reales documentados) |
 | `SP74625` | Subíndice subyacente del INPC | 78 | 121 | 16 | **Conservar** (Eventos macroeconómicos reales documentados) |
 
 > **Justificación de Conservación:**  
